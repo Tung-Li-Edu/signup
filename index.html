@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<title>東立活動報名</title>
+<base target="_top">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--navy:#21376E;--navy2:#2E4A8C;--bg:#F4F6FA;--card:#fff;--line:#E2E6EF;--text:#1E2433;--sub:#69718A;--green:#1F9D61;--greenbg:#E6F6EE;--red:#D2453B;--redbg:#FDECEA;--amber:#B7791F;--amberbg:#FFF6E0;--blue:#2F6FDB;--bluebg:#EAF1FD}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.55}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:640px;margin:0 auto;padding:0 14px 120px}
+.wrap.wide{max-width:980px}
+.hero{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:26px 18px 22px;text-align:center}
+.hero .brand{font-size:13px;opacity:.85;letter-spacing:2px}
+.hero h1{margin:6px 0 4px;font-size:22px}
+.hero p{margin:0;font-size:13px;opacity:.85}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+.card h2{font-size:16px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.step{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;font-size:12px;align-items:center;justify-content:center;flex:none}
+.muted{color:var(--sub);font-size:13px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px 8px;text-align:center}
+.seg button b{display:block;font-size:16px}
+.seg button span{font-size:12px;color:var(--sub)}
+.seg button.on{border-color:var(--navy);background:#EEF2FA}
+.field{margin-top:12px}
+.field label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+.req{color:var(--red)}
+.inp{width:100%;border:1px solid #CBD2E0;border-radius:10px;padding:10px 12px;background:#fff}
+.inp:focus{outline:2px solid #9DB3E6;border-color:var(--navy)}
+.grades{display:flex;gap:8px;flex-wrap:wrap}
+.grades button{border:1.5px solid #CBD2E0;background:#fff;border-radius:999px;padding:6px 16px}
+.grades button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.child{border:1.5px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}
+.ctitle{font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.linkbtn{background:none;border:0;color:var(--blue);padding:0;font-size:13px}
+.linkbtn.red{color:var(--red)}
+.course{display:flex;gap:12px;border:1.5px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:#fff;text-align:left;width:100%}
+.course.on{border-color:var(--navy);background:#F3F6FC}
+.course .box{width:22px;height:22px;border-radius:6px;border:2px solid #AEB7CB;flex:none;margin-top:2px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
+.course.on .box{background:var(--navy);border-color:var(--navy)}
+.course .ct{font-weight:700}
+.course .dates{font-size:13px;color:var(--sub);margin-top:2px}
+.course .price{margin-left:auto;text-align:right;white-space:nowrap;font-weight:700}
+.course .price small{display:block;font-weight:400;color:var(--sub);font-size:11px}
+.course.closed{opacity:.5;pointer-events:none}
+.free{display:inline-block;background:var(--greenbg);color:var(--green);border-radius:6px;font-size:12px;padding:1px 6px;font-weight:600}
+.strike{text-decoration:line-through;color:var(--sub);font-weight:400;font-size:12px}
+.addchild{width:100%;margin-top:12px;border:1.5px dashed #AEB7CB;background:#fff;border-radius:12px;padding:11px;color:var(--navy);font-weight:600}
+.radios{display:flex;flex-direction:column;gap:6px}
+.radios label{display:flex;gap:8px;align-items:center;font-weight:400;font-size:14px}
+.sumbar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.06);z-index:40}
+.sumbar .in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 14px}
+.sumbar .tot{flex:1}
+.sumbar .tot b{font-size:20px;color:var(--navy)}
+.btn{border:0;border-radius:10px;padding:11px 18px;background:var(--navy);color:#fff;font-weight:700}
+.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+.btn.sm{padding:6px 12px;font-size:13px;border-radius:8px}
+.btn.green{background:var(--green)}
+.btn.red{background:var(--red)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.err{color:var(--red);font-size:12px;margin-top:4px}
+.notice{border-radius:10px;padding:10px 12px;font-size:13px;margin-top:10px}
+.notice.info{background:var(--bluebg);color:#24508f}
+.notice.warn{background:var(--amberbg);color:#7a4f0c}
+.notice.ok{background:var(--greenbg);color:#14653f}
+.notice.bad{background:var(--redbg);color:#8e2a23}
+.decline{text-align:center;margin-top:18px}
+.done{text-align:center;padding:30px 10px}
+.done .big{font-size:46px}
+.rcpt{text-align:left;margin-top:14px;border-top:1px dashed var(--line)}
+.rcpt div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.topbar{background:var(--navy);color:#fff;position:sticky;top:0;z-index:31}
+.topbar .in{max-width:980px;margin:0 auto;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.topbar .t{font-weight:700;flex:1}
+.role{background:rgba(255,255,255,.18);border-radius:999px;padding:2px 10px;font-size:12px}
+.tabs{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:50px;z-index:30}
+.tabs .in{max-width:980px;margin:0 auto;display:flex;overflow-x:auto;padding:0 6px}
+.tabs button{border:0;background:none;padding:12px 14px;color:var(--sub);border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--navy);border-color:var(--navy);font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:14px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat .n{font-size:24px;font-weight:800}
+.stat .l{font-size:12px;color:var(--sub)}
+.switchrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sw{position:relative;width:48px;height:28px;border-radius:999px;background:#C7CDDA;border:0;flex:none;transition:.2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--green)}
+.sw.on::after{left:23px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:14px}
+.ccard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;text-align:left}
+.ccard:hover{border-color:var(--navy)}
+.ccard .g{font-size:12px;color:var(--sub)}
+.ccard .nm{font-weight:700;font-size:16px}
+.ccard .cnt{font-size:30px;font-weight:800;color:var(--navy);line-height:1.1;margin-top:8px}
+.ccard .cnt small{font-size:13px;color:var(--sub);font-weight:400}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pill{font-size:11px;border-radius:999px;padding:1px 8px;background:#EEF1F6;color:#4a5370;white-space:nowrap}
+.pill.g{background:var(--greenbg);color:var(--green)}
+.pill.r{background:var(--redbg);color:var(--red)}
+.pill.a{background:var(--amberbg);color:var(--amber)}
+.pill.b{background:var(--bluebg);color:var(--blue)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.toolbar .inp{width:auto;flex:1;min-width:140px;padding:8px 10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:1px solid #CBD2E0;background:#fff;border-radius:999px;padding:5px 12px;font-size:13px}
+.chips button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.list{background:#fff;border:1px solid var(--line);border-radius:14px;margin-top:12px;overflow:hidden}
+.row{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .who{flex:1;min-width:0}
+.row .who b{font-size:15px}
+.row .who .m{font-size:12px;color:var(--sub)}
+.row .amt{font-weight:700;white-space:nowrap}
+.row.dup{background:#FFFBF1}
+.chk{width:30px;height:30px;border-radius:8px;border:2px solid #AEB7CB;background:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;flex:none}
+.chk.on{background:var(--green);border-color:var(--green)}
+.chk.nv{background:var(--navy);border-color:var(--navy)}
+.empty{padding:26px;text-align:center;color:var(--sub)}
+.modal{position:fixed;inset:0;background:rgba(15,20,35,.45);display:flex;align-items:flex-end;justify-content:center;z-index:100}
+.modal .sheet{background:#fff;width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px}
+@media(min-width:700px){.modal{align-items:center}.modal .sheet{border-radius:18px}}
+.sheet h3{margin:0 0 4px}
+.mbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.login{max-width:380px;margin:40px auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;text-align:center}
+.login .logo{width:56px;height:56px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;font-size:24px;display:flex;align-items:center;justify-content:center;margin:0 auto 8px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1E2433;color:#fff;border-radius:999px;padding:8px 18px;font-size:13px;z-index:200;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.setc{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+.setc .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.mini label{font-size:12px;color:var(--sub);display:block;margin-bottom:2px}
+.mini .inp{padding:7px 9px;font-size:14px}
+.lock{font-size:12px;color:var(--sub);margin-top:8px}
+.loading{padding:60px 20px;text-align:center;color:var(--sub)}
+.spin{width:28px;height:28px;border:3px solid #CBD2E0;border-top-color:var(--navy);border-radius:50%;animation:sp 0.8s linear infinite;margin:0 auto 10px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.busy{position:fixed;inset:0;background:rgba(255,255,255,.6);z-index:150;display:flex;align-items:center;justify-content:center}
+.ver{text-align:center;color:#aab;font-size:11px;margin-top:24px}
+table.tm{width:100%;border-collapse:collapse;font-size:13px}
+table.tm td{border-bottom:1px solid var(--line);padding:6px 4px}
+table.tm select{padding:4px 6px;border-radius:6px;border:1px solid #CBD2E0}
+.lbox{margin-top:10px;background:#F7F9FD;border:1px dashed #C5CFE3;border-radius:10px;padding:10px}
+.lbox .lhd label{font-size:12px;color:var(--sub);display:block;margin-bottom:2px}
+.lbox .lhd .inp{padding:7px 9px;font-size:14px}
+.row.selrow{background:#EEF2FA}
+.modes{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0 2px 34px}
+.modes button{border:1.5px solid #CBD2E0;background:#fff;border-radius:999px;padding:4px 12px;font-size:13px}
+.modes button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+select.msel{border:1px solid #CBD2E0;border-radius:8px;padding:4px 6px;font-size:13px;background:#fff;flex:none}
+select.msel.ol{border-color:var(--blue);color:var(--blue);background:var(--bluebg)}
+select.msel.vd{border-color:var(--amber);color:var(--amber);background:var(--amberbg)}
+.row .pill{flex:none}
+.nchips{display:flex;gap:6px;flex-wrap:wrap}
+.nchip{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid #CBD2E0;border-radius:999px;padding:2px 10px;font-size:13px}
+.nchip button{border:0;background:none;color:var(--red);padding:0 0 0 2px;font-size:12px;line-height:1}
+.ugrp{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.ugrp .uh{display:flex;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap}
+.sumbar .in{flex-wrap:wrap}
+table.tm td{vertical-align:middle}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<script>
+var BOOT = null; // 網頁打開後向 Apps Script 取得
+/* Apps Script 資料窗口（就是原本那個部署網址；更新程式時請用「管理部署作業 → 編輯 → 新版本」，網址才不會變） */
+var GAS_URL = 'https://script.google.com/macros/s/AKfycbxsrJzGNtqmbyVkGiNZFHtUV4HFwQh2mrpvencvoydnjWkteHLmaXAGI4De8dE8pl2d/exec';
+var GRADES = ['小六','七年級','八年級','九年級','高一','高二','高三'];
+
+/* ================= 共用 ================= */
+function api(fn){
+  var args = Array.prototype.slice.call(arguments,1);
+  return fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args})})
+    .then(function(r){if(!r.ok)throw new Error('連線失敗（'+r.status+'），請稍後再試');return r.json()},
+          function(){throw new Error('網路連線失敗，請檢查網路後再試一次')})
+    .then(function(d){
+      if(d&&d.ok)return d.result;
+      var m=(d&&d.error)||'發生錯誤，請稍後再試';
+      if(m.indexOf('AUTH')>=0){logout(true);throw new Error('登入已過期，請重新登入')}
+      throw new Error(m.replace(/^Exception:\s*/,'').replace(/^Error:\s*/,''));
+    });
+}
+function norm(s){return String(s||'').replace(/[\s　]/g,'').replace(/臺/g,'台')}
+function money(n){return '$'+Number(n||0).toLocaleString()}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function toast(t){var e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('show')},2200)}
+function showModal(h){closeModal();var m=document.createElement('div');m.className='modal';m.id='modal';m.innerHTML='<div class="sheet">'+h+'</div>';m.onclick=function(e){if(e.target===m)closeModal()};document.body.appendChild(m)}
+function closeModal(){var m=document.getElementById('modal');if(m)m.remove()}
+function busy(on){var b=document.getElementById('busy');if(on&&!b){b=document.createElement('div');b.id='busy';b.className='busy';b.innerHTML='<div><div class="spin"></div><div class="muted">處理中…</div></div>';document.body.appendChild(b)}if(!on&&b)b.remove()}
+function fail(e){busy(false);toast('⚠️ '+(e&&e.message||e))}
+function copyText(t){
+  try{navigator.clipboard.writeText(t).then(function(){toast('已複製')},function(){manualCopy(t)})}catch(e){manualCopy(t)}
+}
+function manualCopy(t){showModal('<h3>請手動複製</h3><textarea class="inp" style="height:240px">'+esc(t)+'</textarea><div class="mbtns"><button class="btn" onclick="closeModal()">關閉</button></div>')}
+function gradeIdx(g){var i=GRADES.indexOf(g);return i<0?99:i}
+
+/* ===== 東立行政專區 App：從 App 打開時，登入記在 App 外殼（iPhone 嵌入的頁面自己記不住） ===== */
+var TLX={origin:'https://tung-li-edu.github.io',on:false,mem:{}};
+function tlxInit(){return new Promise(function(res){
+  var ao=location.ancestorOrigins;
+  if(window.top===window||(ao&&ao.length&&ao[ao.length-1]!==TLX.origin)){res();return}
+  var done=false,on=function(e){if(e.origin!==TLX.origin||!e.data||e.data.type!=='neihu-store-all')return;
+    done=true;TLX.on=true;TLX.mem=Object.assign({},e.data.items||{});window.removeEventListener('message',on);res()};
+  window.addEventListener('message',on);
+  try{window.top.postMessage({type:'neihu-store-get'},TLX.origin)}catch(e){}
+  setTimeout(function(){if(!done){window.removeEventListener('message',on);res()}},1500)})}
+function tlxGet(k){return TLX.on&&Object.prototype.hasOwnProperty.call(TLX.mem,k)?TLX.mem[k]:null}
+function tlxSet(k,v){if(!TLX.on)return;if(v==null)delete TLX.mem[k];else TLX.mem[k]=String(v);
+  try{window.top.postMessage({type:'neihu-store-set',key:k,value:v==null?null:String(v)},TLX.origin)}catch(e){}}
+function store(k,v){if(v===undefined){var t=tlxGet(k);if(t!=null)return t}else tlxSet(k,v);
+  try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
+
+/* ================= 家長報名頁 ================= */
+var P, D={name:'',grade:''}, chkTimers={}, L={name:'',grade:'',code:'',res:null};
+var AM, INTENT, HAS_MODE, UNIT;                  // 報名模式：選堂｜整期｜單場｜意願（取得活動資料後設定）
+function initActMode(){AM=BOOT.amode||'選堂';INTENT=AM==='意願';HAS_MODE=AM==='選堂'||AM==='整期';UNIT=AM==='整期'?'班別':AM==='單場'?'場次':'課程'}
+function resetP(){P={type:'',children:[newChild()],title:'',contact:'',inviter:'',source:'',sourceOther:'',note:'',errors:{},done:null,doneCode:'',declineMode:false,lookup:false,rosterOk:false,dupOk:false,code:''}}
+function newChild(){return {name:'',grade:'',courses:[],modes:{},chk:null,school:''}}
+resetP();
+function C(id){for(var i=0;i<(BOOT.courses||[]).length;i++)if(BOOT.courses[i].id===id)return BOOT.courses[i];return null}
+function heroTitle(){return esc(BOOT.title)+(INTENT?' 意願登記':'報名')}
+function heroHTML(){return '<div class="hero"><div class="brand">東立文理・內湖最有溫度的補習班</div><h1>'+heroTitle()+'</h1><p>'+esc(BOOT.term)+(BOOT.end&&BOOT.open?'　｜　報名截止 '+esc(BOOT.end):'')+'</p></div>'}
+function availGrades(){return (BOOT.grades||[]).slice()}
+function cTitle(c){return esc(c.grade)+'｜'+esc(c.subject)+(AM==='選堂'?'段考複習':'')}
+function setType(t){P.type=t;P.rosterOk=false;P.children.forEach(function(ch,i){ch.chk=null;runCheck(i)});renderParent()}
+function setGrade(i,g){var ch=P.children[i];ch.grade=g;ch.courses=[];ch.modes={};ch.chk=null;runCheck(i);renderParent()}
+function toggleCourse(i,cid){var ch=P.children[i],a=ch.courses,j=a.indexOf(cid);if(j>=0)a.splice(j,1);else{a.push(cid);if(!ch.modes[cid])ch.modes[cid]=(ch.chk&&ch.chk.mode&&ch.chk.mode[cid])||'現場'}renderParent()}
+function setMode(i,cid,m){P.children[i].modes[cid]=m;P.children[i].modeSet=1;refreshChild(i)}
+var MODE_TXT={'現場':'現場上課','線上':'線上上課','影片':'影片補課'};
+function nameInput(i,el){P.children[i].name=el.value;P.children[i].chk=null;refreshChild(i);clearTimeout(chkTimers[i]);chkTimers[i]=setTimeout(function(){runCheck(i)},600)}
+function chkKey(ch){return norm(ch.name)+'|'+ch.grade+'|'+P.type}
+function runCheck(i){
+  var ch=P.children[i]; if(!ch||!P.type||!ch.grade||norm(ch.name).length<2)return;
+  var key=chkKey(ch);
+  api('pubCheck',ch.name,ch.grade,P.type,BOOT.aid).then(function(r){
+    if(!P.children[i]||chkKey(P.children[i])!==key)return;
+    P.children[i].chk=r; if(r&&r.mode&&!P.children[i].modeSet)P.children[i].courses.forEach(function(cid){P.children[i].modes[cid]=r.mode[cid]||'現場'}); refreshChild(i);
+  }).catch(function(){});
+}
+function refreshChild(i){var box=document.getElementById('clist'+i);if(box)box.innerHTML=courseListHTML(i);updateSum()}
+function inListC(ch,c){return !!(ch.chk&&ch.chk.list&&ch.chk.list.indexOf(c.id)>=0)}
+function nOf(c){return c.n||(String(c.d2||'').trim()?2:1)}
+function dates(c,sep){return [c.d1,c.d2].filter(function(d){return String(d||'').trim()}).map(esc).join(sep)}
+function feeFor(ch,c){return nOf(c)*(inListC(ch,c)?(c.lp||0):(P.type==='班內生'?c.pin:c.pout))}
+function childTotal(ch){return ch.courses.reduce(function(s,cid){var c=C(cid);return s+(c?feeFor(ch,c):0)},0)}
+function priceUnit(c){return AM==='整期'?'整期':AM==='單場'?'每場':(nOf(c)===2?'兩堂':'一堂')}
+function whenText(c){if(AM==='選堂'&&nOf(c)===2)return '第 1 堂 '+esc(c.d1)+'<br>第 2 堂 '+esc(c.d2);return (AM==='單場'?'時間 ':'上課時間 ')+esc(c.d1)}
+function updateSum(){
+  var t=P.children.reduce(function(s,c){return s+childTotal(c)},0), n=P.children.reduce(function(s,c){return s+c.courses.length},0);
+  var e=document.getElementById('sumT');if(e)e.textContent=money(t);
+  var d=document.getElementById('sumN');if(d)d.textContent=n?('共 '+n+(AM==='單場'?' 場':AM==='整期'?' 個班':' 門課')):('尚未選擇'+UNIT);
+}
+function rosterWarn(ch){
+  var w='';
+  if(P.type==='班內生'&&ch.chk&&ch.chk.ok&&!ch.chk.inRoster)
+    w='<div class="notice warn">⚠️ 班內生名單中找不到「'+esc(ch.name.trim())+'」（'+ch.grade+'）。請確認姓名、年級是否正確；如果不是班內生，請改選「班外生」。<div style="margin-top:6px"><button class="btn sm ghost" onclick="setType(\'班外生\');window.scrollTo(0,0)">改選班外生</button></div></div>';
+  if(ch.chk&&ch.chk.ok&&ch.chk.dup&&!P.code)
+    w+='<div class="notice info">ℹ️ 「'+esc(ch.name.trim())+'」先前已經送出過'+(INTENT?'登記':'報名')+'。如果是要修改，建議按最下方「查詢／修改」用查詢碼修改；直接重新送出也可以，班部會以最新一次為準。</div>';
+  return w;
+}
+function courseListHTML(i){
+  var ch=P.children[i];
+  if(INTENT)return ch.grade?rosterWarn(ch):'';
+  if(!ch.grade)return '<div class="muted" style="margin-top:8px">請先選擇年級，就會出現可以報名的'+UNIT+'。</div>';
+  var list=BOOT.courses.filter(function(c){return c.grade===ch.grade});
+  if(!list.length)return '<div class="notice warn">這個年級這次沒有開設'+UNIT+'。</div>';
+  return rosterWarn(ch)+list.map(function(c){
+    var on=ch.courses.indexOf(c.id)>=0, base=nOf(c)*(P.type==='班內生'?c.pin:c.pout), fee=feeFor(ch,c), lst=inListC(ch,c)&&fee<base;
+    return '<button class="course '+(on?'on':'')+' '+(c.open?'':'closed')+'" onclick="toggleCourse('+i+',\''+c.id+'\')">'+
+      '<div class="box">'+(on?'✓':'')+'</div>'+
+      '<div><div class="ct">'+cTitle(c)+(c.open?'':'（已截止）')+'</div>'+
+      '<div class="dates">'+whenText(c)+'</div>'+
+      (lst?'<div style="margin-top:4px"><span class="free">'+(fee===0?'✓ 免費':'✓ 適用優惠價')+'</span></div>':'')+'</div>'+
+      '<div class="price">'+(lst?'<span class="strike">'+money(base)+'</span><br>'+money(fee):money(base))+'<small>'+priceUnit(c)+'</small></div></button>'+
+      (on&&HAS_MODE?'<div class="modes"><span class="muted">上課方式</span>'+['現場','線上','影片'].map(function(m){return '<button class="'+((ch.modes[c.id]||'現場')===m?'on':'')+'" onclick="setMode('+i+',\''+c.id+'\',\''+m+'\')">'+MODE_TXT[m]+'</button>'}).join('')+'</div>':'');
+  }).join('');
+}
+function closedHTML(){
+  var st=BOOT.state,ic='⏸️',hd='報名已截止',tx='本次《'+esc(BOOT.title)+'》報名已截止，若有問題請透過東立官方 LINE 與我們聯繫。';
+  if(st==='notyet'){ic='⏰';hd='報名還沒開始';tx='《'+esc(BOOT.title)+'》將於 <b>'+esc(BOOT.start)+'</b> 開放'+(INTENT?'登記':'報名')+'，請到時再回來，謝謝！'}
+  return heroHTML()+'<div class="wrap"><div class="card done"><div class="big">'+ic+'</div><h2 style="justify-content:center">'+hd+'</h2><p class="muted">'+tx+'</p>'+
+    (st!=='notyet'?'<button class="btn ghost" style="margin-top:8px" onclick="openLookup()">查詢我的'+(INTENT?'登記':'報名')+'</button>':'')+'</div></div>';
+}
+function renderParent(){
+  var a=document.getElementById('app');
+  if(BOOT.error){a.innerHTML='<div class="wrap"><div class="card done"><div class="big">'+(BOOT.notFound?'🔍':'🛠️')+'</div><h2 style="justify-content:center">'+(BOOT.notFound?'找不到這個報名活動':'系統維護中')+'</h2><p class="muted">'+(BOOT.notFound?'網址可能打錯了，請向班部確認正確的報名連結。':'請稍後再試，或透過東立官方 LINE 與我們聯繫。')+'</p></div></div>';return}
+  if(P.lookup){renderLookup();return}
+  if(P.done){renderDone();return}
+  if(!BOOT.open){a.innerHTML=closedHTML();return}
+  if(P.declineMode){renderDecline();return}
+  var t=P.type,E=P.errors,h=heroHTML()+'<div class="wrap">';
+  if(P.code)h+='<div class="notice ok" style="margin-top:14px">✏️ 正在修改報名（查詢碼 '+esc(P.code)+'）。改好後按最下面「確認送出」，會以這次為準。<button class="linkbtn" style="margin-left:6px" onclick="resetP();renderParent()">放棄修改</button></div>';
+  if(INTENT)h+='<div class="notice info" style="margin-top:14px">留下聯絡方式即可，不用先選課、不用繳費，我們會主動與您聯繫說明。</div>';
+  h+='<div class="card"><h2><span class="step">1</span>學生身分</h2><div class="seg">'+
+     '<button class="'+(t==='班內生'?'on':'')+'" onclick="setType(\'班內生\')"><b>班內生</b><span>目前在東立上課</span></button>'+
+     '<button class="'+(t==='班外生'?'on':'')+'" onclick="setType(\'班外生\')"><b>班外生</b><span>歡迎親友一起報名</span></button></div>'+
+     (E.type?'<div class="err">'+E.type+'</div>':'')+'</div>';
+  if(t){
+    var gs=availGrades(),askSchool=t==='班外生'&&BOOT.school;
+    h+='<div class="card"><h2><span class="step">2</span>'+(INTENT?'學生資料':'學生與'+UNIT)+'</h2><div class="muted">兄弟姊妹可以一起'+(INTENT?'登記':'報名')+'，按下方「＋再幫一位孩子'+(INTENT?'登記':'報名')+'」。</div>';
+    P.children.forEach(function(ch,i){
+      h+='<div class="child"><div class="ctitle"><span>第 '+(i+1)+' 位孩子</span>'+(P.children.length>1?'<button class="linkbtn red" onclick="P.children.splice('+i+',1);renderParent()">移除</button>':'')+'</div>'+
+        '<div class="field"><label>學生姓名 <span class="req">*</span></label><input class="inp" maxlength="20" placeholder="請輸入完整姓名，例如：王小明" value="'+esc(ch.name)+'" oninput="nameInput('+i+',this)">'+(E['n'+i]?'<div class="err">'+E['n'+i]+'</div>':'')+'</div>'+
+        '<div class="field"><label>年級 <span class="req">*</span></label><div class="grades">'+gs.map(function(g){return '<button class="'+(ch.grade===g?'on':'')+'" onclick="setGrade('+i+',\''+g+'\')">'+g+'</button>'}).join('')+'</div>'+(E['g'+i]?'<div class="err">'+E['g'+i]+'</div>':'')+'</div>'+
+        (askSchool?'<div class="field"><label>就讀學校 <span class="req">*</span></label><input class="inp" maxlength="30" placeholder="例如：○○國小" value="'+esc(ch.school)+'" oninput="P.children['+i+'].school=this.value">'+(E['s'+i]?'<div class="err">'+E['s'+i]+'</div>':'')+'</div>':'')+
+        '<div id="clist'+i+'">'+courseListHTML(i)+'</div>'+(E['c'+i]?'<div class="err">'+E['c'+i]+'</div>':'')+'</div>';
+    });
+    h+='<button class="addchild" onclick="addChild()">＋ 再幫一位孩子'+(INTENT?'登記':'報名')+'</button></div>';
+    var step=3;
+    if(t==='班外生'||INTENT){
+      h+='<div class="card"><h2><span class="step">'+(step++)+'</span>聯絡資料</h2>'+
+        '<div class="g2"><div class="field" style="margin-top:0"><label>家長稱謂 <span class="req">*</span></label><input class="inp" maxlength="30" placeholder="例如：王媽媽" value="'+esc(P.title)+'" oninput="P.title=this.value">'+(E.title?'<div class="err">'+E.title+'</div>':'')+'</div>'+
+        '<div class="field" style="margin-top:0"><label>聯絡電話 <span class="req">*</span></label><input class="inp" inputmode="tel" maxlength="20" placeholder="09xx-xxx-xxx" value="'+esc(P.contact)+'" oninput="P.contact=this.value">'+(E.contact?'<div class="err">'+E.contact+'</div>':'')+'</div></div>';
+      if(t==='班外生')h+='<div class="field"><label>邀請人（選填）</label><input class="inp" maxlength="30" placeholder="如果是班內同學推薦的，請填同學的姓名" value="'+esc(P.inviter)+'" oninput="P.inviter=this.value"></div>'+
+        '<div class="field"><label>如何得知這次'+(INTENT?'活動':UNIT)+'？</label><div class="radios">'+
+        ['班內學生 / 班主任 / Line＠通知','親友介紹','FB 網路訊息','其他'].map(function(s){return '<label><input type="radio" name="src" '+(P.source===s?'checked':'')+' onchange="P.source=\''+s+'\';renderParent()"> '+s+'</label>'}).join('')+
+        (P.source==='其他'?'<input class="inp" maxlength="50" placeholder="請說明" value="'+esc(P.sourceOther)+'" oninput="P.sourceOther=this.value">':'')+'</div></div>';
+      h+='</div>';
+    }
+    h+='<div class="card"><h2><span class="step">'+step+'</span>'+(INTENT?'方便聯絡的時間／想問的事（選填）':'想跟我們說的話（選填）')+'</h2><textarea class="inp" rows="3" maxlength="500" placeholder="有任何問題都可以留言，謝謝您！" oninput="P.note=this.value">'+esc(P.note)+'</textarea></div>'+
+       (BOOT.note?'<div class="notice info">'+esc(BOOT.note)+'</div>':'');
+    if(t==='班內生'&&AM==='選堂'&&!P.code)h+='<div class="decline"><button class="linkbtn" onclick="P.declineMode=true;renderParent()">這次時間配合不上，不報名 →</button></div>';
+  }
+  h+='<div class="decline"><button class="linkbtn" onclick="openLookup()">已經'+(INTENT?'登記':'報名')+'過？查詢／修改 →</button></div>';
+  h+='</div>';
+  if(t)h+='<div class="sumbar"><div class="in"><div class="tot">'+(INTENT?'<b style="font-size:16px">'+P.children.length+' 位孩子</b>':'<div class="muted" id="sumN"></div>應繳總額 <b id="sumT"></b>')+'</div><button class="btn" id="subBtn" onclick="submitP()">確認送出</button></div></div>';
+  a.innerHTML=h;updateSum();
+}
+function addChild(){if(P.children.length>=6){toast('一次最多幫 6 位孩子報名');return}P.children.push(newChild());renderParent()}
+function validate(){
+  var E={};if(!P.type)E.type='請選擇學生身分';
+  P.children.forEach(function(ch,i){
+    if(!norm(ch.name))E['n'+i]='請輸入學生姓名';else if(norm(ch.name).length<2)E['n'+i]='請輸入完整姓名';
+    if(!ch.grade)E['g'+i]='請選擇年級';else if(!INTENT&&!ch.courses.length)E['c'+i]='請至少勾選一個'+UNIT;
+    if(P.type==='班外生'&&BOOT.school&&!String(ch.school||'').trim())E['s'+i]='請填寫就讀學校';
+    for(var j=0;j<i;j++){var o=P.children[j];if(norm(o.name)&&norm(o.name)===norm(ch.name)&&o.grade===ch.grade)E['n'+i]='這位孩子已經在上面填過了'}
+  });
+  if(P.type==='班外生'||INTENT){if(!P.title.trim())E.title='請填寫稱謂';if(!/^0\d[\d\-\s]{7,}$/.test(P.contact.trim()))E.contact='請填寫正確的電話';}
+  return E;
+}
+function submitP(rechecked){
+  P.errors=validate();
+  if(Object.keys(P.errors).length){renderParent();toast('還有欄位需要填寫');var e=document.querySelector('.err');if(e)e.scrollIntoView({behavior:'smooth',block:'center'});return}
+  // 名單檢查結果還沒回來的，先等
+  var pending=P.children.filter(function(ch){return !ch.chk||!ch.chk.ok});
+  if(pending.length&&!rechecked){busy(true);Promise.all(P.children.map(function(ch){return api('pubCheck',ch.name,ch.grade,P.type,BOOT.aid).then(function(r){ch.chk=r})})).then(function(){busy(false);submitP(true)}).catch(fail);return}
+  P.children.forEach(function(ch){if(!ch.chk||!ch.chk.ok)ch.chk={ok:true,inRoster:true,list:[],dup:false,mode:{}}});
+  var miss=P.type==='班內生'?P.children.filter(function(ch){return !ch.chk.inRoster}):[];
+  if(miss.length&&!P.rosterOk){
+    showModal('<h3>班內生名單中找不到這位同學</h3><p class="muted">'+miss.map(function(d){return esc(d.name)+'（'+d.grade+'）'}).join('、')+'</p>'+
+      '<div class="notice warn">請確認姓名、年級是否正確。如果不是班內生，請改選「班外生」'+(INTENT?'':'（收費不同）')+'。<br>若確定是班內生，可以直接送出，班部會再確認。</div>'+
+      '<div class="mbtns"><button class="btn ghost" onclick="closeModal()">回去修改</button><button class="btn ghost" onclick="closeModal();setType(\'班外生\');window.scrollTo(0,0)">改選班外生</button><button class="btn" onclick="P.rosterOk=true;closeModal();submitP()">確定是班內生，送出</button></div>');return}
+  var dups=P.code?[]:P.children.filter(function(ch){return ch.chk.dup});
+  if(dups.length&&!P.dupOk){
+    showModal('<h3>這位孩子好像已經'+(INTENT?'登記':'報名')+'過了</h3><p class="muted">'+dups.map(function(d){return esc(d.name)+'（'+d.grade+'）'}).join('、')+' 先前已經送出過。</p>'+
+      '<div class="notice warn">如果是要<b>修改</b>，請按「以這次為準」，班部會以最新一次的內容為主。</div>'+
+      '<div class="mbtns"><button class="btn ghost" onclick="closeModal()">取消</button><button class="btn" onclick="P.dupOk=true;closeModal();submitP()">以這次為準</button></div>');return}
+  busy(true);
+  api('pubSubmit',{a:BOOT.aid,code:P.code,type:P.type,children:P.children.map(function(ch){var m={};ch.courses.forEach(function(cid){if(ch.modes[cid]&&ch.modes[cid]!=='現場')m[cid]=ch.modes[cid]});return {name:ch.name,grade:ch.grade,courses:ch.courses,modes:m,school:ch.school}}),
+    title:P.title,contact:P.contact,inviter:P.inviter,source:P.source==='其他'?('其他：'+P.sourceOther):P.source,note:P.note})
+  .then(function(r){busy(false);P.done=r.list;P.doneCode=r.code;window.scrollTo(0,0);renderParent()}).catch(fail);
+}
+function codeBox(code){return '<div style="margin-top:16px;border:2px solid var(--navy);border-radius:14px;padding:14px;background:#EEF2FA;text-align:center"><div style="font-size:13px;font-weight:700;color:var(--navy)">您的查詢碼</div>'+
+  '<div style="font-size:38px;font-weight:800;letter-spacing:10px;color:var(--navy);margin-left:10px">'+esc(code)+'</div>'+
+  '<div class="muted" style="color:#3F4760">請截圖或記下來。之後輸入「姓名＋年級＋查詢碼」就能查詢'+(BOOT.open?'或修改':'')+'。忘記了可以直接問班部。</div></div>'}
+function renderDone(){
+  var list=P.done,tot=list.reduce(function(s,r){return s+r.total},0);
+  var body=INTENT?'<p class="muted">已收到您的意願登記，我們會盡快與您聯繫，謝謝！</p><div class="rcpt">'+list.map(function(r){return '<div><span>'+esc(r.name)+'</span><span>'+esc(r.grade)+'</span></div>'}).join('')+'</div>':
+    '<p class="muted">我們已收到您的報名，班部統計人數後會再透過 LINE 通知開班情形。</p>'+
+    '<div class="rcpt">'+list.map(function(r){return r.items.map(function(it){return '<div><span>'+esc(r.name)+'｜'+esc(it.label)+(it.mode?'（'+MODE_TXT[it.mode]+'）':'')+'</span><span>'+(it.fee===0?'<span class="free">免費</span>':(it.disc?'<span class="free">優惠</span> ':'')+money(it.fee))+'</span></div>'}).join('')}).join('')+
+    '<div style="font-weight:800"><span>應繳總額</span><span>'+money(tot)+'</span></div></div>';
+  document.getElementById('app').innerHTML=heroHTML()+'<div class="wrap"><div class="card done"><div class="big">🎉</div><h2 style="justify-content:center">'+(INTENT?'登記完成！':'報名完成！')+'</h2>'+body+
+  (P.doneCode?codeBox(P.doneCode):'')+
+  '<div style="margin-top:18px"><button class="btn ghost" onclick="resetP();renderParent()">再'+(INTENT?'登記':'報名')+'一位</button></div></div></div>';
+}
+function renderDecline(){
+  document.getElementById('app').innerHTML=heroHTML()+'<div class="wrap"><div class="card"><h2>這次時間配合不上</h2><p class="muted">謝謝您告訴我們！留下姓名，班部就知道您已經看過通知。</p>'+
+  '<div class="field"><label>學生姓名 <span class="req">*</span></label><input class="inp" maxlength="20" value="'+esc(D.name)+'" oninput="D.name=this.value"></div>'+
+  '<div class="field"><label>年級 <span class="req">*</span></label><div class="grades">'+availGrades().map(function(g){return '<button class="'+(D.grade===g?'on':'')+'" onclick="D.grade=\''+g+'\';renderDecline()">'+g+'</button>'}).join('')+'</div></div>'+
+  '<div class="mbtns"><button class="btn ghost" onclick="P.declineMode=false;renderParent()">返回報名</button><button class="btn" onclick="sendDecline()">送出</button></div></div></div>';
+}
+function sendDecline(){
+  if(norm(D.name).length<2||!D.grade){toast('請填姓名與年級');return}
+  busy(true);
+  api('pubDecline',D.name,D.grade,BOOT.aid).then(function(){busy(false);D={name:'',grade:''};P.declineMode=false;
+    document.getElementById('app').innerHTML=heroHTML()+'<div class="wrap"><div class="card done"><div class="big">🙏</div><h2 style="justify-content:center">已收到，謝謝您！</h2><p class="muted">期待下次再見。</p><button class="btn ghost" style="margin-top:12px" onclick="resetP();renderParent()">回到報名頁</button></div></div>';
+  }).catch(fail);
+}
+
+/* ----- 查詢／修改／取消（姓名＋年級＋查詢碼） ----- */
+function openLookup(){P.lookup=true;window.scrollTo(0,0);renderParent()}
+function renderLookup(){
+  var R=L.res,gs=availGrades(),w=INTENT?'登記':'報名';
+  var h=heroHTML()+'<div class="wrap"><div class="card"><h2>查詢／修改我的'+w+'</h2><p class="muted" style="margin-top:0">請輸入學生姓名、年級，和送出時拿到的 4 位數查詢碼。</p>'+
+    '<div class="field"><label>學生姓名</label><input class="inp" maxlength="20" value="'+esc(L.name)+'" oninput="L.name=this.value"></div>'+
+    '<div class="field"><label>年級</label><div class="grades">'+gs.map(function(g){return '<button class="'+(L.grade===g?'on':'')+'" onclick="L.grade=\''+g+'\';renderParent()">'+g+'</button>'}).join('')+'</div></div>'+
+    '<div class="field"><label>查詢碼</label><input class="inp" inputmode="numeric" maxlength="4" style="letter-spacing:6px;font-size:18px" value="'+esc(L.code)+'" oninput="L.code=this.value.replace(/\\D/g,\'\')" onkeydown="if(event.key===\'Enter\')doLookup()"></div>'+
+    '<button class="btn" style="width:100%;margin-top:14px" onclick="doLookup()">查詢</button></div>';
+  if(R){
+    h+='<div class="card"><h2 style="margin-bottom:2px">'+esc(R.name)+'（'+esc(R.grade)+'）的'+w+'</h2><div class="muted">'+esc(R.type)+'｜送出時間 '+esc(R.time)+(R.school?'｜'+esc(R.school):'')+'</div>';
+    if(INTENT)h+='<div class="rcpt"><div><span>聯絡人</span><span>'+esc(R.title)+' '+esc(R.contact)+'</span></div><div><span>目前狀態</span><span>'+esc(R.status||'待聯繫')+'</span></div>'+(R.note?'<div><span>留言</span><span>'+esc(R.note)+'</span></div>':'')+'</div>';
+    else h+='<div class="rcpt">'+R.items.map(function(it){var pc=it.pay==='已繳'||it.pay==='免費'?'g':it.pay==='部分'?'a':'r';
+        return '<div><span>'+esc(it.label)+(it.mode?'（'+MODE_TXT[it.mode]+'）':'')+'<br><span class="muted">'+esc(it.when)+'</span></span><span>'+money(it.fee)+' <span class="pill '+pc+'">'+esc(it.pay)+'</span></span></div>'}).join('')+
+      '<div style="font-weight:800"><span>應繳總額</span><span>'+money(R.total)+'</span></div></div>';
+    if(R.canEdit){
+      if(!INTENT&&R.paidAny)h+='<div class="notice warn">修改後會重新計算金額；已經繳過的會自動扣掉，班部會告訴您要補或退多少。</div>';
+      h+='<div class="g2" style="margin-top:12px"><button class="btn" onclick="editFromLookup()">修改'+w+'</button><button class="btn ghost" style="color:var(--red);border-color:var(--red)" onclick="cancelDlg()">取消'+w+'</button></div>';
+    } else h+='<div class="notice info">'+w+'已截止，只能查詢；需要更改請直接聯絡班部。</div>';
+    h+='</div>';
+  }
+  h+='<div class="decline"><button class="linkbtn" onclick="P.lookup=false;L.res=null;renderParent()">← 回'+w+'頁</button></div></div>';
+  document.getElementById('app').innerHTML=h;
+}
+function doLookup(){
+  if(norm(L.name).length<2||!L.grade||!/^\d{4}$/.test(L.code)){toast('請填姓名、年級和 4 位數查詢碼');return}
+  busy(true);api('pubLookup',BOOT.aid,L.name,L.grade,L.code).then(function(r){busy(false);L.res=r;renderParent()}).catch(function(e){L.res=null;fail(e);renderParent()});
+}
+function editFromLookup(){
+  var R=L.res,code=L.code;resetP();
+  P.code=code;P.type=R.type;P.title=R.title;P.contact=R.contact;P.inviter=R.inviter;P.note=R.note;
+  var ch=newChild();ch.name=R.name;ch.grade=R.grade;ch.school=R.school;ch.modeSet=1;
+  R.items.forEach(function(it){if(C(it.cid)){ch.courses.push(it.cid);ch.modes[it.cid]=it.mode||'現場'}});
+  P.children=[ch];P.dupOk=true;L.res=null;window.scrollTo(0,0);renderParent();runCheck(0);
+}
+function cancelDlg(){var w=INTENT?'登記':'報名';showModal('<h3>確定取消'+w+'？</h3><p>'+esc(L.res.name)+'（'+esc(L.res.grade)+'）</p><p class="muted">取消後如果還想參加，需要重新'+w+'。</p><div class="mbtns"><button class="btn ghost" onclick="closeModal()">不要取消</button><button class="btn red" onclick="doCancel()">確定取消</button></div>')}
+function doCancel(){closeModal();busy(true);api('pubCancel',BOOT.aid,L.name,L.grade,L.code).then(function(){busy(false);L.res=null;L.code='';toast('已取消');
+  document.getElementById('app').innerHTML=heroHTML()+'<div class="wrap"><div class="card done"><div class="big">✅</div><h2 style="justify-content:center">已取消</h2><p class="muted">如果之後還想參加，歡迎再'+(INTENT?'登記':'報名')+'。</p><button class="btn ghost" style="margin-top:12px" onclick="P.lookup=false;resetP();renderParent()">回到'+(INTENT?'登記':'報名')+'頁</button></div></div>'}).catch(fail)}
+
+/* ================= 管理頁 ================= */
+var TOKEN_KEY='tl_review_token';
+var ACT_STORE='tl_review_act';
+var TABS=[['overview','總覽'],['list','名單'],['attend','點名單'],['setup','課程設定'],['acts','活動管理'],['perm','權限']];
+var CAN={admin:['overview','list','attend','setup','acts','perm'],director:['overview','list','attend','setup','acts']};
+var A={token:store(TOKEN_KEY),act:store(ACT_STORE)||'',editAct:null,role:null,data:null,tab:'overview',cv:null,cvFilter:'all',sel:{},course:'all',q:'',listType:'all',printSel:[],editCourses:null,editLists:null,editExtra:null,exGrade:'',logo:null,pw:null,X:null};
+function logout(silent){store(TOKEN_KEY,null);A.token=null;A.role=null;A.data=null;A.X=null;if(BOOT.mode==='admin')renderAdmin();if(silent)toast('請重新登入')}
+function doLogin(){
+  var pw=document.getElementById('pw').value; if(!pw){toast('請輸入密碼');return}
+  busy(true);
+  api('admLogin',BOOT.k,pw).then(function(r){store(TOKEN_KEY,r.token);A.token=r.token;return loadAdmin()}).catch(function(e){busy(false);fail(e)});
+}
+/* 後台每次呼叫都帶著「登入憑證＋目前選的活動」 */
+function TK(){return {t:A.token,a:A.act}}
+function curAct(){var L=(A.data&&A.data.acts)||[];for(var i=0;i<L.length;i++)if(L[i].id===A.data.act)return L[i];return L[0]||{mode:'選堂'}}
+function AMODE(){return (A.data&&A.data.settings&&A.data.settings.mode)||'選堂'}
+function isIntent(){return AMODE()==='意願'}
+function hasModeA(){var m=AMODE();return m==='選堂'||m==='整期'}
+function unitA(){var m=AMODE();return m==='整期'?'班別':m==='單場'?'場次':'科目'}
+function cSfx(){return AMODE()==='選堂'?'段考複習':''}
+function switchAct(id){if(!id||id===A.act)return;A.act=id;store(ACT_STORE,id);A.cv=null;A.sel={};A.course='all';A.listType='all';A.printSel=[];A.editAct=null;if(A.tab==='acts')A.tab='overview';loadAdmin()}
+function loadAdmin(){
+  busy(true);
+  return api('admData',TK()).then(function(d){busy(false);A.data=d;A.act=d.act;store(ACT_STORE,d.act);A.role=d.role;GRADES=d.grades||GRADES;A.editCourses=null;A.editLists=null;A.editExtra=null;A.X=null;A.sel={};renderAdmin()}).catch(function(e){busy(false);if(A.token)fail(e);renderAdmin()});
+}
+function courseById(id){var cs=A.data.courses;for(var i=0;i<cs.length;i++)if(cs[i].id===id)return cs[i];return null}
+function courseName(cid){var c=courseById(cid);return c?(c.grade+c.subject):'（已刪除的課程）'}
+function dupKey(r){return norm(r.name)+'|'+r.grade}
+/* 整理一次、重複使用：每位學生只算「最新一筆報名」；「不報名」不會蓋掉已有的報名 */
+function X(){
+  if(A.X)return A.X;
+  var real={},dec={},latest={},dup={},dupN=0,act=[],decOnly=[],decAfter={};
+  A.data.regs.forEach(function(r){var k=dupKey(r);if(r.decline){if(!dec[k]||r.id>dec[k].id)dec[k]=r}else{(real[k]=real[k]||[]).push(r)}});
+  Object.keys(real).forEach(function(k){var a=real[k],m=a[0];a.forEach(function(r){if(r.id>m.id)m=r});latest[m.id]=1;act.push(m);
+    if(a.length>1){dupN++;a.forEach(function(r){dup[r.id]=1})}
+    if(dec[k]&&dec[k].id>m.id)decAfter[dec[k].id]=m});
+  Object.keys(dec).forEach(function(k){if(!real[k])decOnly.push(dec[k])});
+  act.sort(function(a,b){return a.id-b.id});
+  return A.X={latest:latest,dup:dup,dupN:dupN,act:act,decOnly:decOnly,decAfter:decAfter};
+}
+function touch(){A.X=null}
+function active(){return X().act}
+function inCourse(cid){return active().filter(function(r){return r.courses.indexOf(cid)>=0})}
+function isFreeReg(r,cid){return (r.freeIds||[]).indexOf(cid)>=0}
+function isDiscReg(r,cid){return (r.discIds||[]).indexOf(cid)>=0}
+function listTag(r,cid){return isFreeReg(r,cid)?'<span class="pill g">免費</span>':isDiscReg(r,cid)?'<span class="pill g">優惠</span>':''}
+function pendingCheck(r){return r.type==='班內生'&&!r.decline&&!r.verified&&!r.inRoster}
+function totalOf(r){return r.total||0}
+function courseRoster(cid){return inCourse(cid).sort(function(a,b){return a.id-b.id})}
+function findReg(id){return A.data.regs.filter(function(x){return x.id===id})[0]}
+
+/* ----- 繳費狀態（每位學生、每堂課分開算） -----
+   unpaid 未繳｜paid 已繳｜free 免繳｜short 已繳但金額不足（待補）｜over 多繳（待退）｜drop 已繳但最新報名沒有這堂課（待退） */
+function st(r,cid){
+  var p=(r.pay||{})[cid],a=p?(Number(p.a)||0):0;
+  if(r.courses.indexOf(cid)<0)return p?{k:'drop',back:a,p:p}:null;
+  var fee=Number((r.fees||{})[cid])||0;
+  if(!p||(!a&&!fee))return fee>0?{k:'unpaid',due:fee}:{k:'free'};
+  if(a<fee)return {k:'short',due:fee-a,p:p};
+  if(a>fee)return {k:'over',back:a-fee,p:p};
+  return {k:'paid',p:p};
+}
+function allCids(r){var a=r.courses.slice();Object.keys(r.pay||{}).forEach(function(c){if(a.indexOf(c)<0)a.push(c)});return a}
+function payable(r,cid){var x=st(r,cid);return !!x&&(x.k==='unpaid'||x.k==='short')}
+/* 應收、已收（轉帳／現金／未註記）、未收、待退；cid 有給就只算那堂課 */
+function sums(regs,cid){
+  var s={due:0,got:0,tr:0,cash:0,na:0,owe:0,oweN:0,back:0,backN:0};
+  regs.forEach(function(r){(cid?[cid]:allCids(r)).forEach(function(c){
+    var x=st(r,c);if(!x)return;
+    if(r.courses.indexOf(c)>=0)s.due+=Number(r.fees[c])||0;
+    var p=(r.pay||{})[c];if(p){var a=Number(p.a)||0;s.got+=a;if(p.m==='轉帳')s.tr+=a;else if(p.m==='現金')s.cash+=a;else s.na+=a}
+    if(x.due){s.owe+=x.due;s.oweN++}
+    if(x.back){s.back+=x.back;s.backN++}
+  })});
+  return s;
+}
+function modeOf(r,cid){return (r.mode||{})[cid]||'現場'}
+var MODE_LB={'現場':'現場','線上':'線上','影片':'影片補課'};
+function modeCount(L,cid){var o={'線上':0,'影片':0};L.forEach(function(r){var m=modeOf(r,cid);if(o[m]!==undefined)o[m]++});return o}
+function shortT(t){t=String(t||'');return t.length>=16?t.slice(5):t}
+function payLabel(p){return '已繳'+(p&&p.m?'・'+esc(p.m):'（未註記方式）')}
+
+function renderAdmin(){
+  var a=document.getElementById('app');
+  if(BOOT.error&&!A.data){a.innerHTML='<div class="login"><h3>系統尚未完成安裝</h3><p class="muted">'+esc(BOOT.error)+'</p></div>';return}
+  if(!A.token){
+    a.innerHTML='<div class="login"><div class="logo">東</div><h2 style="margin:4px 0">東立活動報名・管理</h2><p class="muted">請輸入管理密碼</p>'+
+      '<input class="inp" id="pw" type="password" placeholder="密碼" style="text-align:center;margin-top:8px" onkeydown="if(event.key===\'Enter\')doLogin()">'+
+      '<button class="btn" style="width:100%;margin-top:10px" onclick="doLogin()">登入</button><div class="ver">'+esc(BOOT.version)+'</div></div>';
+    setTimeout(function(){var i=document.getElementById('pw');if(i)i.focus()},50);return;
+  }
+  if(!A.data){a.innerHTML='<div class="loading"><div class="spin"></div>載入中…</div>';return}
+  if(!CAN[A.role]){logout(true);return}
+  var tabs=TABS.filter(function(t){return CAN[A.role].indexOf(t[0])>=0&&!(t[0]==='attend'&&isIntent())}).map(function(t){return t[0]==='setup'?[t[0],isIntent()?'設定':(AMODE()==='選堂'?'課程設定':unitA()+'設定')]:t});
+  if(!tabs.some(function(t){return t[0]===A.tab}))A.tab='overview';
+  var h='<div class="topbar"><div class="in"><div class="t">東立活動報名・管理</div><span class="role">'+esc(A.data.roleName)+'</span>'+
+    '<button class="btn sm ghost" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5)" onclick="loadAdmin()">↻</button>'+
+    '<button class="btn sm ghost" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5)" onclick="logout()">登出</button></div></div>'+
+    actBarHTML()+'<div class="tabs"><div class="in">'+tabs.map(function(t){return '<button class="'+(A.tab===t[0]?'on':'')+'" onclick="goTab(\''+t[0]+'\')">'+t[1]+'</button>'}).join('')+'</div></div><div class="wrap wide">';
+  h+=rosterBanner();
+  h+=({overview:tOverview,list:tList,attend:tAttend,setup:tSetup,acts:tActs,perm:tPerm})[A.tab]();
+  h+='<div class="ver">'+esc(A.data.version)+'</div></div>';
+  if(A.tab==='overview'&&A.cv)h+=payBarHTML();
+  a.innerHTML=h;
+  if(A.tab==='perm'&&!A.pw)api('admPwStatus',TK()).then(function(s){A.pw=s;if(A.tab==='perm')renderAdmin()}).catch(fail);
+}
+function goTab(t){A.tab=t;A.cv=null;A.sel={};renderAdmin();window.scrollTo(0,0)}
+var ST_TXT={open:'開放中',closed:'已關閉',notyet:'未開始',ended:'已截止'},ST_PILL={open:'g',closed:'',notyet:'a',ended:''};
+/* 最上面的活動切換列 */
+function actBarHTML(){
+  var L=A.data.acts||[];
+  return '<div style="background:#fff;border-bottom:1px solid var(--line)"><div style="max-width:980px;margin:0 auto;padding:8px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">'+
+    '<span class="muted">活動</span><select class="inp" style="width:auto;flex:1;min-width:200px;max-width:420px;padding:7px 10px" onchange="switchAct(this.value)">'+
+    L.map(function(x){return '<option value="'+esc(x.id)+'" '+(x.id===A.data.act?'selected':'')+'>'+esc(x.title)+'｜'+esc(x.term)+'（'+esc(x.mode)+'・'+ST_TXT[x.state]+'）</option>'}).join('')+'</select></div></div>';
+}
+
+/* ----- 小胡系統讀取失敗提醒 ----- */
+function rosterBanner(){
+  var e=A.data.rosterError,ri=A.data.rosterInfo||{};
+  if(!e)return '';
+  return '<div class="notice bad" style="margin-top:14px;font-size:14px"><b>⚠️ 班內生名單讀取失敗</b>（'+esc(e.time)+'）<br>'+esc(e.msg)+
+    '<div style="margin-top:4px">目前仍使用上次成功讀到的名單'+(ri.updated?'（'+esc(ri.file||'')+'，'+esc(ri.updated)+'）':'')+'，新學生可能會被標成「待確認」。'+
+    (A.role==='admin'?'請到「課程設定」→「班內生名單」更換網址或檢查分享權限。':'請管理者到「課程設定」更換網址或檢查分享權限。')+'</div>'+
+    '<div class="mbtns" style="justify-content:flex-start;margin-top:8px">'+(A.role==='admin'&&A.tab!=='setup'?'<button class="btn sm" onclick="goTab(\'setup\')">前往設定</button>':'')+
+    '<button class="btn sm ghost" onclick="reloadRoster()">重新讀取</button></div></div>';
+}
+
+/* ----- 總覽 ----- */
+function tOverview(){
+  if(A.cv&&courseById(A.cv))return tCourse(A.cv);
+  A.cv=null;
+  var x=X(),act=x.act,S=A.data.settings,stu={};act.forEach(function(r){if(r.courses.length||isIntent())stu[dupKey(r)]=1});
+  var h=openCardHTML();
+  if(isIntent())return h+tIntent();
+  if(A.data.weakPw)h+='<div class="notice bad" style="margin-top:14px">🔐 管理者密碼少於 6 碼（或還是預設的 1234），很容易被猜到，<button class="linkbtn" onclick="goTab(\'perm\')">前往更改 →</button></div>';
+  if(x.dupN)h+='<div class="notice warn" style="margin-top:10px">⚠️ 有 <b>'+x.dupN+'</b> 位學生重複報名，<button class="linkbtn" onclick="A.listType=\'dup\';goTab(\'list\')">前往處理 →</button></div>';
+  var pend=act.filter(pendingCheck).length;
+  if(pend)h+='<div class="notice bad" style="margin-top:10px">🔍 有 <b>'+pend+'</b> 筆選了「班內生」但不在班內生名單，<button class="linkbtn" onclick="A.listType=\'pending\';goTab(\'list\')">前往確認 →</button></div>';
+  var da=Object.keys(x.decAfter);
+  if(da.length)h+='<div class="notice warn" style="margin-top:10px">↩️ 有 <b>'+da.length+'</b> 位學生報名後又回覆「不報名」：'+da.map(function(id){return esc(x.decAfter[id].name)}).join('、')+'。目前<b>仍算在報名名單裡</b>；確定要取消的話，請到名單刪除他的報名。<button class="linkbtn" onclick="A.listType=\'decline\';goTab(\'list\')">前往查看 →</button></div>';
+  h+='<div class="stats"><div class="stat"><div class="n">'+Object.keys(stu).length+'</div><div class="l">報名學生（人）</div></div>'+
+     '<div class="stat"><div class="n">'+act.reduce(function(s,r){return s+r.courses.length},0)+'</div><div class="l">報名人次（'+(AMODE()==='選堂'?'門課':unitA())+'）</div></div>'+
+     (AMODE()==='選堂'?'<div class="stat"><div class="n">'+x.decOnly.length+'</div><div class="l">回覆不報名</div></div>':'')+'</div>';
+  if(!A.data.courses.length)h+='<div class="notice warn" style="margin-top:14px">這個活動還沒有設定'+unitA()+'，<button class="linkbtn" onclick="goTab(\'setup\')">前往設定 →</button></div>';
+  h+='<div class="muted" style="margin-top:14px">點卡片可以看名單、登記繳費（轉帳／現金，可多選一起登記）。</div><div class="cgrid" style="margin-top:6px">'+A.data.courses.map(function(c){
+    var L=inCourse(c.id),out=L.filter(function(r){return r.type==='班外生'}).length,fr=L.filter(function(r){return isFreeReg(r,c.id)}).length,dc=L.filter(function(r){return isDiscReg(r,c.id)}).length,
+        un=L.filter(function(r){return payable(r,c.id)}).length,pd=L.filter(function(r){var q=st(r,c.id);return q&&(q.k==='paid'||q.k==='over')}).length,mc=modeCount(L,c.id);
+    return '<button class="ccard" onclick="openCourse(\''+esc(c.id)+'\')"><div class="g">'+esc(c.grade)+(c.open?'':'　<span class="pill r">已關閉</span>')+'</div><div class="nm">'+esc(c.subject)+cSfx()+'</div>'+
+      '<div class="cnt">'+L.length+'<small> 人</small></div><div class="pills"><span class="pill">班內生 '+(L.length-out)+'</span>'+(out?'<span class="pill b">班外生 '+out+'</span>':'')+(fr?'<span class="pill g">免費 '+fr+'</span>':'')+(dc?'<span class="pill g">優惠 '+dc+'</span>':'')+(pd?'<span class="pill g">已繳 '+pd+'</span>':'')+(un?'<span class="pill r">未繳 '+un+'</span>':'')+(mc['線上']?'<span class="pill b">線上 '+mc['線上']+'</span>':'')+(mc['影片']?'<span class="pill a">影片補課 '+mc['影片']+'</span>':'')+'</div>'+
+      '<div class="muted" style="margin-top:8px;font-size:12px">'+dates(c,'<br>')+'</div></button>';
+  }).join('')+'</div>';
+  return h+feeSummaryHTML();
+}
+/* 總覽最下方：整個課程的應收、已收、未繳費名單 */
+function feeSummaryHTML(){
+  var act=active(),s=sums(act),cs=A.data.courses;
+  var h='<div class="card" id="feesum"><h2>收費統整</h2><div class="stats" style="margin-top:0">'+
+    '<div class="stat"><div class="n">'+money(s.due)+'</div><div class="l">應收</div></div>'+
+    '<div class="stat"><div class="n" style="color:var(--green)">'+money(s.got)+'</div><div class="l">已收｜轉帳 '+money(s.tr)+'・現金 '+money(s.cash)+(s.na?'・未註記 '+money(s.na):'')+'</div></div>'+
+    '<div class="stat"><div class="n" style="color:var(--red)">'+money(s.owe)+'</div><div class="l">未收（'+s.oweN+' 人次）</div></div>'+
+    (s.back?'<div class="stat"><div class="n" style="color:var(--amber)">'+money(s.back)+'</div><div class="l">待退（'+s.backN+' 人次）</div></div>':'')+'</div>';
+  h+='<table class="tm" style="margin-top:12px"><tr style="color:var(--sub)"><td>課程</td><td style="text-align:right">人數</td><td style="text-align:right">應收</td><td style="text-align:right">已收</td><td style="text-align:right">未收</td></tr>'+
+    cs.map(function(c){var L=inCourse(c.id),q=sums(act,c.id);return '<tr><td><button class="linkbtn" onclick="openCourse(\''+esc(c.id)+'\')">'+esc(c.grade+' '+c.subject)+'</button></td><td style="text-align:right">'+L.length+'</td><td style="text-align:right">'+money(q.due)+'</td><td style="text-align:right;color:var(--green)">'+money(q.got)+'</td><td style="text-align:right;color:'+(q.owe?'var(--red)':'var(--sub)')+'">'+money(q.owe)+'</td></tr>'}).join('')+'</table>';
+  // 未繳費名單（依課程）
+  var un='';
+  cs.forEach(function(c){var L=courseRoster(c.id).filter(function(r){return payable(r,c.id)});if(!L.length)return;
+    var amt=L.reduce(function(t,r){return t+st(r,c.id).due},0);
+    un+='<div class="ugrp"><div class="uh"><b>'+esc(c.grade+' '+c.subject)+'</b>　<span class="muted">'+L.length+' 人・'+money(amt)+'</span><button class="linkbtn" style="margin-left:auto" onclick="openCourse(\''+esc(c.id)+'\',\'unpaid\')">前往登記 →</button></div>'+
+      '<div class="nchips">'+L.map(function(r){var q=st(r,c.id);return '<span class="nchip">'+esc(r.name)+(r.type==='班外生'?'（班外生）':'')+' <span class="muted">'+(q.k==='short'?'待補 ':'')+money(q.due)+'</span></span>'}).join('')+'</div></div>'});
+  h+='<h2 style="margin-top:16px">未繳費名單'+(un?'<button class="btn sm ghost" style="margin-left:auto" onclick="copyUnpaid()">複製未繳名單</button>':'')+'</h2>'+(un||'<div class="empty">🎉 全部都繳清了</div>');
+  // 待退費
+  var bk=[];act.forEach(function(r){allCids(r).forEach(function(c){var q=st(r,c);if(q&&q.back)bk.push({r:r,c:c,q:q})})});
+  if(bk.length)h+='<h2 style="margin-top:16px">待退費</h2><div class="list" style="margin-top:6px">'+bk.map(function(o){
+    return '<div class="row"><div class="who"><b>'+esc(o.r.name)+'</b> <span class="muted">'+esc(o.r.grade)+'</span><div class="m">'+esc(courseName(o.c))+'｜先前已繳 '+money(o.q.p.a)+(o.q.p.m?'（'+esc(o.q.p.m)+'）':'')+'，'+(o.q.k==='drop'?'最新一次報名沒有這堂課':'這堂課現在應繳 '+money(o.r.fees[o.c]))+'</div></div><div class="amt" style="color:var(--amber)">退 '+money(o.q.back)+'</div><button class="btn sm ghost" onclick="refund('+o.r.id+',\''+esc(o.c)+'\')">已退費</button></div>'}).join('')+'</div>';
+  return h+'</div>';
+}
+function toggleOpen(){var v=!A.data.settings.open;busy(true);api('admSetOpen',TK(),v).then(function(r){busy(false);A.data.settings.open=v;A.data.settings.state=r.state;var a=curAct();a.open=v;a.state=r.state;toast(v?'已開放報名':'已關閉報名');renderAdmin()}).catch(fail)}
+/* 報名開關＋時間 */
+function openCardHTML(){
+  var S=A.data.settings,a=curAct(),st=S.state,w=isIntent()?'登記':'報名';
+  var tip=st==='open'?'家長現在可以'+w:st==='notyet'?'開關已開，'+esc(a.start)+' 才會自動開放':st==='ended'?'已過截止時間 '+esc(a.end)+'，家長頁面顯示「報名已截止」':'家長頁面顯示「報名已截止」';
+  var per=(a.start||a.end)?'<div class="muted" style="margin-top:4px">報名期間：'+esc(a.start||'不限')+' ～ '+esc(a.end||'不限')+'　<button class="linkbtn" onclick="editActDlg(\''+esc(a.id)+'\')">修改</button></div>':'';
+  return '<div class="card"><div class="switchrow"><div><b>'+w+ST_TXT[st]+'</b>　<span class="muted">'+tip+'</span>'+per+'</div><button class="sw '+(S.open?'on':'')+'" onclick="toggleOpen()"></button></div>'+
+    '<div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap"><span class="muted">家長'+w+'網址</span><input class="inp" readonly style="flex:1;min-width:200px;padding:7px 10px;font-size:13px" value="'+esc(actUrl(a))+'" onclick="this.select()"><button class="btn sm" onclick="copyText(\''+esc(actUrl(a))+'\')">複製</button></div></div>';
+}
+function actUrl(a){var b=A.data.baseUrl||'（部署網址）';return a.def?b:b+'?a='+a.id}
+
+/* ----- 意願登記：聯繫狀態 ----- */
+function tIntent(){
+  var x=X(),act=x.act.slice(),CS=A.data.contactStates||['待聯繫','已聯繫','確定報名','不參加'],cnt={};
+  CS.forEach(function(k){cnt[k]=0});act.forEach(function(r){var k=r.status||'待聯繫';cnt[k]=(cnt[k]||0)+1});
+  var f=A.cvFilter&&CS.indexOf(A.cvFilter)>=0?A.cvFilter:'all',L=f==='all'?act:act.filter(function(r){return (r.status||'待聯繫')===f});
+  var col={'待聯繫':'var(--amber)','已聯繫':'var(--blue)','確定報名':'var(--green)','不參加':'var(--sub)'};
+  var h='';
+  if(x.dupN)h+='<div class="notice warn" style="margin-top:10px">⚠️ 有 <b>'+x.dupN+'</b> 位學生重複登記（只算最新一筆），<button class="linkbtn" onclick="A.listType=\'dup\';goTab(\'list\')">前往處理 →</button></div>';
+  var pend=act.filter(pendingCheck).length;
+  if(pend)h+='<div class="notice bad" style="margin-top:10px">🔍 有 <b>'+pend+'</b> 筆選了「班內生」但不在班內生名單，<button class="linkbtn" onclick="A.listType=\'pending\';goTab(\'list\')">前往確認 →</button></div>';
+  h+='<div class="stats">'+CS.map(function(k){return '<button class="stat" style="text-align:left;cursor:pointer;'+(f===k?'border-color:var(--navy);background:#EEF2FA':'')+'" onclick="A.cvFilter=\''+(f===k?'all':k)+'\';renderAdmin()"><div class="n" style="color:'+col[k]+'">'+(cnt[k]||0)+'</div><div class="l">'+k+'</div></button>'}).join('')+'</div>';
+  h+='<div class="toolbar"><div class="chips"><button class="'+(f==='all'?'on':'')+'" onclick="A.cvFilter=\'all\';renderAdmin()">全部 '+act.length+'</button>'+(f!=='all'?'<button class="on">'+f+' '+L.length+'</button>':'')+'</div><div style="flex:1"></div><button class="btn sm ghost" onclick="copyIntent()">複製聯絡名單</button></div>';
+  h+='<div class="list">'+(L.map(function(r){var s0=r.status||'待聯繫';
+    return '<div class="row" style="align-items:flex-start"><div class="who"><b>'+esc(r.name)+'</b> <span class="muted">'+esc(r.grade)+'</span> '+(r.type==='班外生'?'<span class="pill b">班外生</span>':'')+(pendingCheck(r)?' <span class="pill r">待確認</span>':'')+
+      '<div class="m">'+esc(r.title)+' <a href="tel:'+esc(String(r.contact).replace(/[^\d+]/g,''))+'">'+esc(r.contact)+'</a>'+(r.school?'｜'+esc(r.school):'')+(r.inviter?'｜邀請人 '+esc(r.inviter):'')+(r.source?'｜'+esc(r.source):'')+'｜'+esc(shortT(r.time))+'</div>'+
+      (r.note?'<div class="m">💬 '+esc(r.note)+'</div>':'')+
+      '<input class="inp" style="margin-top:6px;padding:6px 9px;font-size:13px" maxlength="200" placeholder="內部備註（家長看不到），輸入後按 Enter 或點別處就會儲存" value="'+esc(r.memo)+'" onchange="setContact('+r.id+',null,this.value)"></div>'+
+      '<select class="msel" style="border-color:'+col[s0]+';color:'+col[s0]+'" onchange="setContact('+r.id+',this.value,null)">'+CS.map(function(k){return '<option '+(k===s0?'selected':'')+'>'+k+'</option>'}).join('')+'</select></div>'}).join('')||'<div class="empty">'+(act.length?'沒有符合的資料':'還沒有人登記')+'</div>')+'</div>';
+  return h;
+}
+function setContact(id,st,memo){var r=findReg(id);if(!r)return;var s0=st||r.status||'待聯繫',m=memo===null?(r.memo||''):memo;
+  busy(true);api('admSetContact',TK(),id,s0,m).then(function(x){busy(false);r.status=x.status;r.memo=x.memo;touch();toast('已儲存');renderAdmin()}).catch(fail)}
+function copyIntent(){var a=curAct(),L=X().act;copyText('【'+a.title+'・意願登記】共 '+L.length+' 位\n'+L.map(function(r,i){return (i+1)+'. '+r.name+'（'+r.grade+(r.type==='班外生'?'・班外生':'')+'）'+r.title+' '+r.contact+'｜'+(r.status||'待聯繫')+(r.memo?'｜'+r.memo:'')}).join('\n'))}
+function openCourse(cid,f){A.tab='overview';A.cv=cid;A.sel={};A.cvFilter=f||'all';renderAdmin();window.scrollTo(0,0)}
+function closeCourse(){A.cv=null;A.sel={};renderAdmin();window.scrollTo(0,0)}
+
+/* ----- 課程頁：名單＋登記繳費 ----- */
+function tCourse(cid){
+  var c=courseById(cid),all=courseRoster(cid),s=sums(active(),cid),L=all;
+  Object.keys(A.sel).forEach(function(id){var r=findReg(Number(id));if(!r||all.indexOf(r)<0)delete A.sel[id]});
+  if(A.cvFilter==='unpaid')L=all.filter(function(r){return payable(r,cid)});
+  if(A.cvFilter==='paid')L=all.filter(function(r){var q=st(r,cid);return q.k==='paid'||q.k==='over'});
+  var canN=all.filter(function(r){return payable(r,cid)}).length,selN=Object.keys(A.sel).length,mc=modeCount(all,cid),allSel=L.length&&L.every(function(r){return A.sel[r.id]});
+  var h='<div style="margin-top:14px"><button class="linkbtn" onclick="closeCourse()">← 回總覽</button></div>'+
+    '<div class="card" style="margin-top:8px"><h2 style="margin-bottom:2px">'+esc(c.grade)+'｜'+esc(c.subject)+cSfx()+(c.open?'':' <span class="pill r">已關閉</span>')+'</h2><div class="muted">'+dates(c,'　/　')+'</div>'+
+    '<div class="pills" style="margin-top:10px"><span class="pill">共 '+all.length+' 人</span>'+(hasModeA()?'<span class="pill">現場 '+(all.length-mc['線上']-mc['影片'])+'</span>':'')+(mc['線上']?'<span class="pill b">線上 '+mc['線上']+'</span>':'')+(mc['影片']?'<span class="pill a">影片補課 '+mc['影片']+'</span>':'')+'<span class="pill">應收 '+money(s.due)+'</span><span class="pill g">已收 '+money(s.got)+(s.got?'（轉帳 '+money(s.tr)+'・現金 '+money(s.cash)+(s.na?'・未註記 '+money(s.na):'')+'）':'')+'</span>'+(s.owe?'<span class="pill r">未收 '+money(s.owe)+'（'+s.oweN+' 人）</span>':'')+(s.back?'<span class="pill a">待退 '+money(s.back)+'</span>':'')+'</div></div>';
+  h+='<div class="toolbar"><div class="chips">'+[['all','全部 '+all.length],['unpaid','未繳 '+canN],['paid','已繳']].map(function(o){return '<button class="'+(A.cvFilter===o[0]?'on':'')+'" onclick="A.cvFilter=\''+o[0]+'\';renderAdmin()">'+o[1]+'</button>'}).join('')+'</div><div style="flex:1"></div>'+
+    (L.length?'<button class="btn sm ghost" onclick="selAll()">'+(allSel?'取消全選':'全選')+'</button>':'')+(canN&&A.cvFilter!=='unpaid'?'<button class="btn sm ghost" onclick="selUnpaid()">選未繳（'+canN+'）</button>':'')+'<button class="btn sm ghost" onclick="copyRoster(\''+esc(cid)+'\')">複製名單</button></div>';
+  h+='<div class="list">'+(L.map(function(r,i){
+    var q=st(r,cid),can=q.k==='unpaid'||q.k==='short',on=!!A.sel[r.id],box,right;
+    box='<button class="chk '+(on?'nv':'')+'" onclick="togSel('+r.id+')">'+(on?'✓':'')+'</button>';
+    var md=modeOf(r,cid),msel=!hasModeA()?'':'<select class="msel '+(md==='線上'?'ol':md==='影片'?'vd':'')+'" onchange="setModes(['+r.id+'],this.value)">'+['現場','線上','影片'].map(function(m){return '<option value="'+m+'" '+(m===md?'selected':'')+'>'+MODE_LB[m]+'</option>'}).join('')+'</select>';
+    var line=(r.type==='班外生'?esc(r.title)+' '+esc(r.contact)+(r.inviter?'｜邀請人 '+esc(r.inviter):''):'');
+    if(q.p)line+=(line?'｜':'')+payLabel(q.p)+' '+esc(shortT(q.p.t))+(q.p.c?'（由先前的報名帶入）':'');
+    if(q.k==='unpaid')right='<div class="amt">'+money(q.due)+'</div><span class="pill r">未繳</span>';
+    else if(q.k==='short')right='<div class="amt" style="color:var(--red)">補 '+money(q.due)+'</div><span class="pill a">已繳 '+money(q.p.a)+'</span>';
+    else if(q.k==='paid')right='<div class="amt">'+money(q.p.a)+'</div><span class="pill g">'+payLabel(q.p)+'</span><button class="linkbtn red" onclick="unpay('+r.id+',\''+esc(cid)+'\')">取消</button>';
+    else if(q.k==='over')right='<div class="amt" style="color:var(--amber)">退 '+money(q.back)+'</div><span class="pill a">已繳 '+money(q.p.a)+'</span><button class="btn sm ghost" onclick="refund('+r.id+',\''+esc(cid)+'\')">已退費</button>';
+    else right='<span class="pill g">免繳</span>';
+    return '<div class="row '+(on?'selrow':'')+'">'+box+'<div style="width:20px;color:var(--sub);font-size:13px">'+(i+1)+'</div><div class="who"><b>'+esc(r.name)+'</b> '+(r.type==='班外生'?'<span class="pill b">班外生</span>':'')+' '+listTag(r,cid)+(pendingCheck(r)?' <span class="pill r">待確認</span>':'')+
+      (line?'<div class="m">'+line+'</div>':'')+'</div>'+msel+right+'</div>'}).join('')||'<div class="empty">'+(all.length?'沒有符合的學生':'還沒有人報名')+'</div>')+'</div>';
+  var dr=active().filter(function(r){var q=st(r,cid);return q&&q.k==='drop'});
+  if(dr.length)h+='<div class="notice warn">以下學生先前已繳這堂課的費用，但最新一次報名沒有勾這堂課：</div><div class="list" style="margin-top:6px">'+dr.map(function(r){var q=st(r,cid);
+    return '<div class="row"><div class="who"><b>'+esc(r.name)+'</b><div class="m">'+payLabel(q.p)+' '+esc(shortT(q.p.t))+'</div></div><div class="amt" style="color:var(--amber)">退 '+money(q.back)+'</div><button class="btn sm ghost" onclick="refund('+r.id+',\''+esc(cid)+'\')">已退費</button></div>'}).join('')+'</div>';
+  h+='<div class="muted" style="margin-top:8px">勾選左邊方框（可以多選），下方會出現「轉帳」「現金」'+(hasModeA()?'與上課方式':'')+'按鈕，按一下就全部設定完成。'+(hasModeA()?'每位學生右邊的選單也可以直接改上課方式。':'')+'同時報兩個以上的學生，每個分開登記。</div>';
+  return h;
+}
+function payBarHTML(){
+  var ids=Object.keys(A.sel);if(!ids.length)return '';
+  var pn=0,amt=ids.reduce(function(t,id){var q=st(findReg(Number(id)),A.cv);if(q&&q.due)pn++;return t+((q&&q.due)||0)},0);
+  return '<div class="sumbar"><div class="in"><div class="tot"><div class="muted">已選 '+ids.length+' 人'+(pn?'（未繳 '+pn+' 人）':'')+'</div>'+(pn?'未繳合計 <b>'+money(amt)+'</b>':'<span class="muted">選到的都不用繳費</span>')+'</div>'+
+    '<button class="btn sm ghost" onclick="A.sel={};renderAdmin()">取消</button>'+
+    (pn?'<button class="btn" style="background:var(--blue)" onclick="paySel(\'轉帳\')">轉帳</button><button class="btn green" onclick="paySel(\'現金\')">現金</button>':'')+
+    (hasModeA()?'<span class="muted" style="margin-left:6px">上課方式</span>'+['現場','線上','影片'].map(function(m){return '<button class="btn sm ghost" onclick="setModes(null,\''+m+'\')">'+MODE_LB[m]+'</button>'}).join(''):'')+'</div></div>';
+}
+function setModes(ids,m){
+  var fromBar=!ids;ids=ids||Object.keys(A.sel).map(Number);if(!ids.length)return;
+  busy(true);
+  api('admSetMode',TK(),ids,A.cv,m).then(function(r){busy(false);
+    Object.keys(r.upd||{}).forEach(function(id){var x=findReg(Number(id));if(x)x.mode=r.upd[id]});
+    if(fromBar)A.sel={};touch();toast('已設定 '+r.n+' 人為「'+MODE_LB[m]+'」');renderAdmin()}).catch(function(e){fail(e);renderAdmin()});
+}
+function togSel(id){if(A.sel[id])delete A.sel[id];else A.sel[id]=1;renderAdmin()}
+function cvList(){var cid=A.cv,all=courseRoster(cid);if(A.cvFilter==='unpaid')return all.filter(function(r){return payable(r,cid)});if(A.cvFilter==='paid')return all.filter(function(r){var q=st(r,cid);return q.k==='paid'||q.k==='over'});return all}
+function selAll(){var L=cvList(),all=L.length&&L.every(function(r){return A.sel[r.id]});A.sel={};if(!all)L.forEach(function(r){A.sel[r.id]=1});renderAdmin()}
+function selUnpaid(){A.sel={};courseRoster(A.cv).filter(function(r){return payable(r,A.cv)}).forEach(function(r){A.sel[r.id]=1});renderAdmin()}
+function paySel(m){
+  var ids=Object.keys(A.sel).map(Number).filter(function(id){return payable(findReg(id),A.cv)});if(!ids.length)return;
+  busy(true);
+  api('admPay',TK(),ids.map(function(id){return {id:id,cid:A.cv}}),m).then(function(r){busy(false);
+    Object.keys(r.upd||{}).forEach(function(id){var x=findReg(Number(id));if(x)x.pay=r.upd[id]});
+    A.sel={};touch();toast('已登記 '+r.n+' 人「'+m+'」繳費');renderAdmin()}).catch(fail);
+}
+function unpay(id,cid){var r=findReg(id),p=r.pay[cid];
+  showModal('<h3>取消這筆繳費？</h3><p>'+esc(r.name)+'｜'+esc(courseName(cid))+'｜'+payLabel(p)+' '+money(p.a)+'</p><p class="muted">會改回「未繳」。</p><div class="mbtns"><button class="btn ghost" onclick="closeModal()">不要取消</button><button class="btn red" onclick="payEdit('+id+',\''+esc(cid)+'\',\'unpay\')">改回未繳</button></div>')}
+function refund(id,cid){var r=findReg(id),q=st(r,cid);
+  showModal('<h3>已經退費了嗎？</h3><p>'+esc(r.name)+'｜'+esc(courseName(cid))+'｜應退 '+money(q.back)+'</p><p class="muted">按「已退費」後，這筆就不會再列在待退費。</p><div class="mbtns"><button class="btn ghost" onclick="closeModal()">還沒</button><button class="btn" onclick="payEdit('+id+',\''+esc(cid)+'\',\'refund\')">已退費</button></div>')}
+function payEdit(id,cid,op){closeModal();busy(true);api('admPayEdit',TK(),id,cid,op).then(function(x){busy(false);findReg(id).pay=x.pay;touch();toast(op==='refund'?'已登記退費':'已改回未繳');renderAdmin()}).catch(fail)}
+function copyRoster(cid){var c=courseById(cid),L=courseRoster(cid);copyText('【'+c.grade+c.subject+cSfx()+'】共 '+L.length+' 人\n'+[c.d1,c.d2].filter(function(d){return String(d||'').trim()}).join('\n')+'\n'+L.map(function(r,i){var m=modeOf(r,cid);return (i+1)+'. '+r.name+(r.type==='班外生'?'（班外生）':'')+(m!=='現場'?'【'+MODE_LB[m]+'】':'')}).join('\n'))}
+function copyUnpaid(){
+  var t='【'+A.data.settings.title+'｜'+A.data.settings.term+'・尚未繳費】';
+  A.data.courses.forEach(function(c){var L=courseRoster(c.id).filter(function(r){return payable(r,c.id)});if(!L.length)return;
+    t+='\n\n'+c.grade+' '+c.subject+'（'+L.length+' 人）\n'+L.map(function(r,i){return (i+1)+'. '+r.name+' '+money(st(r,c.id).due)}).join('\n')});
+  copyText(t);
+}
+
+/* ----- 名單 ----- */
+function tList(){
+  var x=X(),ds=x.dup,LT=x.latest,L=A.data.regs.slice().reverse();
+  if(A.course!=='all')L=L.filter(function(r){return r.courses.indexOf(A.course)>=0});
+  if(A.listType==='pending')L=L.filter(pendingCheck);
+  if(A.listType==='out')L=L.filter(function(r){return r.type==='班外生'});
+  if(A.listType==='dup')L=L.filter(function(r){return ds[r.id]});
+  if(A.listType==='decline')L=L.filter(function(r){return r.decline});
+  if(A.q)L=L.filter(function(r){return norm(r.name).indexOf(norm(A.q))>=0||norm(r.inviter).indexOf(norm(A.q))>=0});
+  var chips=[['all','全部'],['pending','待確認 '+A.data.regs.filter(pendingCheck).length],['dup','重複報名 '+x.dupN],['out','班外生'],['decline','不報名']];
+  return '<div class="toolbar"><input class="inp" id="q" placeholder="🔍 搜尋姓名或邀請人" value="'+esc(A.q)+'" oninput="A.q=this.value;clearTimeout(window._q);window._q=setTimeout(function(){renderAdmin();var i=document.getElementById(\'q\');i.focus();i.setSelectionRange(i.value.length,i.value.length)},300)">'+
+   (isIntent()?'':'<select class="inp" style="flex:0 1 200px" onchange="A.course=this.value;renderAdmin()"><option value="all">全部'+unitA()+'</option>'+A.data.courses.map(function(c){return '<option value="'+esc(c.id)+'" '+(A.course===c.id?'selected':'')+'>'+esc(c.grade+c.subject)+'</option>'}).join('')+'</select>')+'</div>'+
+   '<div class="toolbar"><div class="chips">'+chips.map(function(o){return '<button class="'+(A.listType===o[0]?'on':'')+'" onclick="A.listType=\''+o[0]+'\';renderAdmin()">'+o[1]+'</button>'}).join('')+'</div></div>'+
+   '<div class="list">'+(L.map(function(r){
+     var dup=ds[r.id],latest=LT[r.id],paidAny=Object.keys(r.pay||{}).length>0;
+     var tags=(r.type==='班外生'?'<span class="pill b">班外生</span> ':'')+(dup?(latest?'<span class="pill a">重複・最新（計入）</span> ':'<span class="pill r">重複・舊的（不計入）</span> '):'')+
+       (r.decline?'<span class="pill">不報名</span> '+(x.decAfter[r.id]?'<span class="pill a">⚠️ 已有報名（仍計入）</span> ':''):'')+(pendingCheck(r)?'<span class="pill r">⚠️ 待確認</span> ':'')+(paidAny&&latest?'<span class="pill g">有繳費紀錄</span>':'');
+     var info=esc(r.time)+(r.code?'｜查詢碼 '+esc(r.code):'')+(r.school?'｜'+esc(r.school):'')+(isIntent()?'｜'+esc(r.status||'待聯繫'):'')+'｜'+(r.courses.map(function(cid){var c=courseById(cid);return esc(c?c.subject:'（已刪課程）')+(isFreeReg(r,cid)?'(免費)':isDiscReg(r,cid)?'(優惠)':'')+(modeOf(r,cid)!=='現場'?'【'+MODE_LB[modeOf(r,cid)]+'】':'')}).join('、')||'—')+
+       (r.type==='班外生'||(isIntent()&&r.contact)?'｜'+esc(r.title)+' '+esc(r.contact)+(r.inviter?'｜邀請人 '+esc(r.inviter):'')+(r.source?'｜'+esc(r.source):''):'')+(r.note?'｜💬 '+esc(r.note):'');
+     var acts='<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">'+(pendingCheck(r)?'<button class="btn sm green" onclick="verifyReg('+r.id+')">是班內生</button><button class="btn sm ghost" onclick="toOutside('+r.id+')">改成班外生</button>':'')+'<button class="linkbtn red" onclick="delReg('+r.id+')">刪除</button></div>';
+     return '<div class="row '+(dup?'dup':'')+'"><div class="who"><b>'+esc(r.name)+'</b> <span class="muted">'+esc(r.grade)+'</span> '+tags+'<div class="m">'+info+'</div></div>'+
+       (!r.decline?'<div class="amt" style="'+(latest?'':'color:var(--sub);text-decoration:line-through')+'">'+money(totalOf(r))+'</div>':'')+acts+'</div>';
+   }).join('')||'<div class="empty">沒有符合的資料</div>')+'</div>'+
+   (A.listType==='dup'&&x.dupN?'<div class="notice info">同一位學生（姓名＋年級相同，空白與「臺／台」視為相同）送出兩次以上會標示「重複」。人數與金額只算最新一筆，先前登記過的繳費會自動帶到最新一筆；確認後把舊的刪除即可。</div>':'')+
+   (A.listType==='decline'?'<div class="notice info">「不報名」只是紀錄家長已讀。如果這位學生先前已經報名，系統<b>不會</b>自動取消他的報名；確定要取消，請刪除他的報名那一筆。</div>':'');
+}
+function verifyReg(id){busy(true);api('admVerify',TK(),id).then(function(){busy(false);var r=findReg(id);r.verified=true;touch();toast('已確認 '+r.name+' 是班內生');renderAdmin()}).catch(fail)}
+function toOutside(id){var r=findReg(id);
+  if(Object.keys(r.pay||{}).length){showModal('<h3>改成班外生？</h3><p>'+esc(r.name)+' 已經有繳費紀錄。</p><p class="muted">改成班外生後金額會重算，已繳的部分不會變動，差額會在課程頁顯示「待補」。</p><div class="mbtns"><button class="btn ghost" onclick="closeModal()">取消</button><button class="btn" onclick="closeModal();doOutside('+id+')">確定改成班外生</button></div>');return}
+  doOutside(id)}
+function doOutside(id){var r=findReg(id),old=totalOf(r);busy(true);api('admToOutside',TK(),id).then(function(x){busy(false);r.type='班外生';r.fees=x.fees;r.total=x.total;r.freeIds=[];r.discIds=[];touch();toast('已改成班外生：'+money(old)+' → '+money(x.total));renderAdmin()}).catch(fail)}
+function delReg(id){var r=findReg(id),paid=Object.keys(r.pay||{}).length&&X().latest[r.id];showModal('<h3>刪除這筆'+(r.decline?'「不報名」紀錄':'報名')+'？</h3><p>'+esc(r.name)+'（'+esc(r.grade)+'）'+esc(r.time)+'</p>'+(paid?'<div class="notice warn">這筆報名有繳費紀錄，刪除後已收金額會跟著減少，請確認是否需要退費。</div>':'')+'<p class="muted">資料會在試算表標記為「已刪除」，不會真的消失，需要時可以請管理者到試算表復原。</p><div class="mbtns"><button class="btn ghost" onclick="closeModal()">取消</button><button class="btn red" onclick="doDel('+id+')">刪除</button></div>')}
+function doDel(id){closeModal();busy(true);api('admDelete',TK(),id).then(function(){busy(false);A.data.regs=A.data.regs.filter(function(q){return q.id!==id});touch();toast('已刪除');renderAdmin()}).catch(fail)}
+/* ----- 點名單 ----- */
+function printGrades(){var gs={};A.data.courses.forEach(function(c){gs[c.grade]=1});return GRADES.filter(function(g){return gs[g]})}
+function gradeStudents(g){var m={},out=[];active().filter(function(r){return r.grade===g&&r.courses.length}).sort(function(a,b){return a.id-b.id}).forEach(function(r){var k=dupKey(r);if(!m[k]){m[k]=1;out.push(r)}});return out}
+function tAttend(){
+  var gs=printGrades(),sel=A.printSel.filter(function(g){return gs.indexOf(g)>=0});A.printSel=sel;
+  return '<div class="card"><h2>列印點名單</h2><p class="muted" style="margin-top:0">勾選要印的年級，會開一個列印頁面，<b>每個年級一張</b>；同年級有兩科時並排，學生沒報名的科目印成灰底。可以直接列印，或在列印視窗選「另存為 PDF」。</p>'+
+   '<div class="chips" style="margin-bottom:6px"><button onclick="A.printSel='+(sel.length===gs.length?'[]':'printGrades()')+';renderAdmin()">'+(sel.length===gs.length?'全部取消':'全選')+'</button></div>'+
+   '<div class="list" style="margin-top:6px">'+gs.map(function(g){var on=sel.indexOf(g)>=0,cs=A.data.courses.filter(function(c){return c.grade===g});
+     return '<div class="row" style="cursor:pointer" onclick="togglePrint(\''+g+'\')"><div class="chk '+(on?'nv':'')+'">'+(on?'✓':'')+'</div><div class="who"><b>'+g+'</b><div class="m">'+cs.map(function(c){return esc(c.subject)}).join('・')+'</div></div><span class="pill">'+gradeStudents(g).length+' 人</span></div>'}).join('')+'</div>'+
+   '<button class="btn" style="width:100%;margin-top:14px" '+(sel.length?'':'disabled')+' onclick="doPrint()">列印點名單（'+sel.length+' 個年級）</button></div>';
+}
+function togglePrint(g){var a=A.printSel,i=a.indexOf(g);i>=0?a.splice(i,1):a.push(g);renderAdmin()}
+function splitDT(s){s=String(s||'').trim();var i=s.indexOf(' ');return i<0?[s,'']:[s.slice(0,i),s.slice(i+1).trim()]}
+function doPrint(){
+  var w=window.open('','_blank');
+  if(!w){toast('瀏覽器擋住了新視窗，請允許彈出視窗後再試');return}
+  w.document.write('<p style="font-family:sans-serif;padding:30px;color:#666">正在產生點名單…</p>');
+  var go=function(logo){try{w.document.open();w.document.write(printHTML(logo));w.document.close();}catch(e){toast('無法開啟列印頁面：'+e.message);return}
+    var imgs=w.document.images,n=imgs.length,done=0,fire=function(){setTimeout(function(){try{w.focus();w.print()}catch(e){}},300)};
+    if(!n)fire();else for(var i=0;i<n;i++){if(imgs[i].complete){if(++done===n)fire()}else{imgs[i].onload=imgs[i].onerror=function(){if(++done===n)fire()}}}};
+  if(A.logo!==null)go(A.logo);else api('admLogo',TK()).then(function(l){A.logo=l||'';go(A.logo)}).catch(function(){A.logo='';go('')});
+}
+function printHTML(logo){
+  var S=A.data.settings,ROWS=20,stamp=new Date(),ts=stamp.getFullYear()+'/'+(stamp.getMonth()+1)+'/'+stamp.getDate()+' '+('0'+stamp.getHours()).slice(-2)+':'+('0'+stamp.getMinutes()).slice(-2);
+  var pages=[];
+  A.printSel.slice().sort(function(a,b){return gradeIdx(a)-gradeIdx(b)}).forEach(function(g){
+    var cs=A.data.courses.filter(function(c){return c.grade===g}),st=gradeStudents(g);
+    var chunks=[];for(var i=0;i<Math.max(st.length,1);i+=ROWS)chunks.push(st.slice(i,i+ROWS));
+    chunks.forEach(function(ch,pi){pages.push({g:g,cs:cs,st:ch,start:pi*ROWS,all:st,pi:pi,pn:chunks.length})});
+  });
+  var LOGO=logo?'<img src="'+logo+'" style="height:25mm;display:block;margin:auto">':'<div style="font-size:20pt;font-weight:700">東立文理</div>';
+  var body=pages.map(function(p){
+    var nc=p.cs.length,ns=p.cs.reduce(function(t,c){return t+nOf(c)},0),sesW=(190-10-38)/ns;
+    var col='<col style="width:10mm"><col style="width:38mm">'+p.cs.map(function(c){return nOf(c)===2?'<col style="width:'+sesW+'mm"><col style="width:'+sesW+'mm">':'<col style="width:'+sesW+'mm">'}).join('');
+    var h1='<tr><th rowspan="2"></th><th rowspan="2" class="sub">姓　名</th>'+p.cs.map(function(c){return '<th colspan="'+nOf(c)+'" class="sub">'+esc(c.subject)+'</th>'}).join('')+'</tr>';
+    var h2='<tr>'+p.cs.map(function(c){var a=splitDT(c.d1),b=splitDT(c.d2);return (nOf(c)===2?'<th class="ses">第一堂<small>'+esc(a[0])+'<br>'+esc(a[1])+'</small></th><th class="ses">第二堂<small>'+esc(b[0])+'<br>'+esc(b[1])+'</small></th>':'<th class="ses">上課<small>'+esc(a[0])+'<br>'+esc(a[1])+'</small></th>')}).join('')+'</tr>';
+    var rows='';for(var i=0;i<ROWS;i++){var s=p.st[i];
+      rows+='<tr><td class="n">'+(s?p.start+i+1:'')+'</td><td class="nm">'+(s?esc(s.name):'')+'</td>'+p.cs.map(function(c){var x='',t='';if(s){if(s.courses.indexOf(c.id)<0)x=' class="x"';else{var m=modeOf(s,c.id);if(m!=='現場'){x=' class="md"';t=m==='線上'?'線上上課':'影片補課'}}}var td='<td'+x+'>'+t+'</td>';return nOf(c)===2?td+td:td}).join('')+'</tr>'}
+    var last=p.pi===p.pn-1;
+    var foot=last?'<tr class="foot"><td colspan="2" style="height:9mm">出席人數</td>'+p.cs.map(function(c){return nOf(c)===2?'<td></td><td></td>':'<td></td>'}).join('')+'</tr>'+
+      '<tr class="foot"><td colspan="2" style="height:7mm;font-size:9.5pt;font-weight:500">報名人數</td>'+p.cs.map(function(c){return '<td colspan="'+nOf(c)+'" style="font-size:10pt;font-weight:500">'+p.all.filter(function(s){return s.courses.indexOf(c.id)>=0}).length+' 人</td>'}).join('')+'</tr>':'';
+    return '<div class="page"><table class="head"><colgroup><col style="width:42mm"><col><col style="width:42mm"></colgroup><tr><td>'+LOGO+'</td>'+
+      '<td class="title"><span class="u">'+esc(S.year||'')+'</span>學年度第<span class="u">'+esc(S.sem||'')+'</span>學期東立文理補習班<br>'+(AMODE()==='選堂'?'段考複習課程':esc(S.title))+'點名表</td>'+
+      '<td class="box"><div>'+(AMODE()==='選堂'?'薇閣':'')+esc(p.g)+'</div><div>'+p.cs.map(function(c){return esc(c.subject)}).join('・')+(p.pn>1?'（'+(p.pi+1)+'/'+p.pn+'）':'')+'</div></td></tr></table>'+
+      '<table class="grid"><colgroup>'+col+'</colgroup>'+h1+h2+rows+foot+'</table>'+
+      (last?'<table class="sign" style="margin-top:-1.2px"><colgroup><col style="width:80mm"><col style="width:14mm"><col></colgroup><tr><td>班主任簽章</td><td class="v">任課<br>老師<br>簽章</td><td></td></tr></table>':'')+
+      '<div class="meta"><span>'+(nc>1?'<i></i>灰底＝未報名該科':'')+'</span><span>列印時間 '+ts+'　｜　東立活動報名系統</span></div></div>';
+  }).join('');
+  return '<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><title>段考複習點名表</title><style>'+
+   '@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box}body{margin:0;font-family:"Noto Serif TC","Noto Serif CJK TC","PMingLiU","MingLiU",serif;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
+   '.page{width:190mm;height:276mm;page-break-after:always;display:flex;flex-direction:column;overflow:hidden}.page:last-child{page-break-after:auto}'+
+   'table{border-collapse:collapse;width:100%;table-layout:fixed}td,th{border:1.2px solid #000;text-align:center;vertical-align:middle;padding:0}'+
+   '.head td{height:28mm}.title{font-weight:700;font-size:16pt;line-height:1.6}.title .u{display:inline-block;border-bottom:1.2px solid #000;min-width:12mm;font-family:sans-serif;font-weight:500}'+
+   '.box div{height:14mm;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13pt;padding:0 2mm;line-height:1.3}.box div+div{border-top:1.2px solid #000;font-size:10.5pt;font-weight:500}'+
+   '.grid{margin-top:-1.2px}.grid th{font-weight:700}.grid th.sub{font-size:12.5pt;height:8mm;letter-spacing:2px}.grid th.ses{font-size:11pt;height:12mm}.grid th.ses small{display:block;font-size:8.5pt;font-weight:500;font-family:sans-serif;line-height:1.3}'+
+   '.grid td{height:8.6mm;font-size:12.5pt}.grid td.n{font-family:sans-serif;font-size:10.5pt}.grid td.nm{letter-spacing:3px}.grid td.x{background:#D9D9D9}.grid td.md{color:#E00000;font-size:13pt;font-family:sans-serif;letter-spacing:1px}'+
+   '.foot td{font-size:11.5pt;font-weight:700}.sign td{height:22mm;vertical-align:top;font-size:12pt;font-weight:700;padding-top:2mm}.sign td.v{vertical-align:middle;line-height:1.5}'+
+   '.meta{font-family:sans-serif;font-size:8pt;color:#555;display:flex;justify-content:space-between;margin-top:1.5mm}.meta i{font-style:normal;display:inline-block;width:3.2mm;height:3.2mm;background:#D9D9D9;border:1px solid #000;vertical-align:-0.5mm;margin-right:1mm}'+
+   '@media screen{body{background:#888}.page{background:#fff;margin:10px auto;padding:10mm;width:210mm;height:297mm;box-shadow:0 2px 8px rgba(0,0,0,.3)}}'+
+   '</style></head><body>'+body+'</body></html>';
+}
+
+/* ----- 課程設定 ----- */
+function tSetup(){
+  if(!A.editCourses)A.editCourses=JSON.parse(JSON.stringify(A.data.courses)).map(function(c){c.disc=c.lp>0;return c});
+  if(!A.editLists)A.editLists=JSON.parse(JSON.stringify(A.data.freeLists||{}));
+  var S=A.data.settings,ri=A.data.rosterInfo||{},a=curAct(),m=AMODE(),u=unitA(),one=m!=='選堂',per=m==='整期'?'整期':m==='單場'?'每場':'每堂';
+  var h='<div class="card"><h2>這個活動</h2><div class="rcpt" style="margin-top:0;border-top:0">'+
+    '<div><span>報名頁標題</span><span>'+esc(S.title)+'</span></div><div><span>期別名稱（試算表分頁）</span><span>'+esc(S.term)+'</span></div>'+
+    '<div><span>模式</span><span>'+(m==='意願'?'意願登記（只留聯絡方式）':esc(m)+'制')+'</span></div>'+
+    '<div><span>報名期間</span><span>'+esc(a.start||'不限')+' ～ '+esc(a.end||'不限')+'</span></div>'+(m==='選堂'||a.year?'<div><span>學年度／學期（點名表用）</span><span>'+esc(S.year||'—')+'／'+esc(S.sem||'—')+'</span></div>':'')+'</div>'+
+    '<div class="mbtns" style="justify-content:flex-start"><button class="btn sm" onclick="editActDlg(\''+esc(a.id)+'\')">修改活動設定</button><button class="btn sm ghost" onclick="newTermDlg()">'+(m==='選堂'?'開新一次段考':'開新一期')+'</button></div>'+
+    '<div class="lock">報名資料存在試算表的「<b>'+esc(S.sheet||'')+'</b>」分頁，分頁名稱就是期別名稱，改名稱時會一起改。<br>'+(m==='選堂'?'開新一次段考':'開新一期')+'：目前的分頁原封不動保留，另開一個新名稱的分頁，報名頁從空白開始（並先關閉報名）'+(m==='意願'?'':'，'+(m==='選堂'?'課程':u)+'保留，改好日期再開放即可')+'。</div></div>';
+  if(m!=='意願'){
+    h+='<div class="card"><h2>'+(m==='選堂'?'課程':u)+'</h2>'+A.editCourses.map(function(c,i){
+      return '<div class="setc"><div class="hd"><b>'+esc(c.grade)+'｜'+esc(c.subject)+'</b><div style="display:flex;align-items:center;gap:6px"><span class="muted">'+(c.open?'開放':'關閉')+'</span><button class="sw '+(c.open?'on':'')+'" onclick="A.editCourses['+i+'].open=!A.editCourses['+i+'].open;renderAdmin()"></button></div></div>'+
+       '<div class="g2 mini" style="margin-top:8px"><div><label>年級</label><select class="inp" onchange="A.editCourses['+i+'].grade=this.value">'+GRADES.map(function(g){return '<option '+(g===c.grade?'selected':'')+'>'+g+'</option>'}).join('')+'</select></div>'+
+       '<div><label>'+(m==='選堂'?'科目':u+'名稱')+'</label><input class="inp" value="'+esc(c.subject)+'" placeholder="'+(m==='整期'?'例如：A 班':m==='單場'?'例如：第 1 次':'例如：社會科')+'" onchange="A.editCourses['+i+'].subject=this.value"></div>'+
+       (one?'<div style="grid-column:1/-1"><label>'+(m==='單場'?'日期時間':'上課時間')+'</label><input class="inp" value="'+esc(c.d1)+'" placeholder="'+(m==='單場'?'7/12(六) 08:20～16:00':'1/20～2/8 每週一三五 09:00～12:00')+'" onchange="A.editCourses['+i+'].d1=this.value"></div>':
+       '<div><label>第 1 堂（日期 空一格 時間）</label><input class="inp" value="'+esc(c.d1)+'" placeholder="11/07(六) 09:00～12:00" onchange="A.editCourses['+i+'].d1=this.value"></div>'+
+       '<div><label>第 2 堂（只有一堂請留空）</label><input class="inp" value="'+esc(c.d2)+'" onchange="A.editCourses['+i+'].d2=this.value"></div>')+'</div>'+
+       '<div class="g2 mini" style="margin-top:8px"><div><label>班內生（'+per+'）</label><input class="inp" type="number" value="'+c.pin+'" onchange="A.editCourses['+i+'].pin=+this.value"></div>'+
+       '<div><label>班外生（'+per+'）</label><input class="inp" type="number" value="'+c.pout+'" onchange="A.editCourses['+i+'].pout=+this.value"></div></div>'+
+       listBoxHTML(c,i)+
+       '<div style="text-align:right;margin-top:6px"><button class="linkbtn" onclick="moveCourse('+i+',-1)">↑ 上移</button>　<button class="linkbtn" onclick="moveCourse('+i+',1)">↓ 下移</button>　<button class="linkbtn red" onclick="A.editCourses.splice('+i+',1);renderAdmin()">刪除</button></div></div>';
+    }).join('')+
+    '<button class="addchild" onclick="addCourse()">＋ 新增'+(m==='選堂'?'課程':u)+'</button>'+
+    '<div class="mbtns"><button class="btn ghost" onclick="A.editCourses=null;A.editLists=null;renderAdmin()">放棄修改</button><button class="btn" onclick="saveCourses()">儲存'+(m==='選堂'?'課程':u)+'與名單</button></div>'+
+    '<div class="lock">'+(m==='選堂'?'金額都填<b>每一堂</b>的價格；第 2 堂有填的課程，報名時自動乘以 2。':m==='整期'?'金額填<b>整期</b>的價格。':'金額填<b>每一場</b>的價格，0 元＝免費。')+'<br>修改價格、名單或優惠價後，尚未繳費的報名金額會自動重新計算；已繳費的不會變動。免費／優惠名單是所有活動共用的。</div></div>';
+  }
+  h+=rosterCardHTML(ri);
+  if(A.role==='admin'&&A.data.sheetUrl)h+='<div class="card"><h2>資料試算表</h2><a href="'+esc(A.data.sheetUrl)+'" target="_blank">開啟報名資料試算表 ↗</a></div>';
+  return h;
+}
+function addCourse(){var m=AMODE(),g=(curAct().grades||[])[0]||'七年級';
+  A.editCourses.push({id:'',grade:g,subject:m==='整期'?'新班別':m==='單場'?'新場次':'新課程',d1:'',d2:'',pin:m==='選堂'?500:0,pout:m==='選堂'?1000:0,freeKey:'',lp:0,disc:false,open:false});renderAdmin()}
+
+/* ----- 活動管理 ----- */
+var MODE_DESC={'選堂':'勾科目／堂數，按堂計價（段考複習）','整期':'勾班別，整期一個價錢（寒暑假課程）','單場':'勾場次，每場一個價錢（模擬考、講座）','意願':'只留姓名、電話，不選課不收費，班部主動聯繫'};
+function tActs(){
+  var L=A.data.acts||[];
+  var h='<div class="card"><h2>所有活動</h2><p class="muted" style="margin-top:0">每個活動有自己的報名網址、報名期間和試算表分頁。點「切換」到那個活動看名單、繳費、點名單。</p>'+
+    '<div style="overflow-x:auto"><table class="tm" style="min-width:720px"><tr style="color:var(--sub)"><td>活動</td><td>模式</td><td>報名期間</td><td>狀態</td><td>家長網址</td><td></td></tr>'+
+    L.map(function(x,i){return '<tr><td><b>'+esc(x.title)+'</b><div class="muted">'+esc(x.term)+'</div></td><td>'+esc(x.mode)+'</td><td style="font-size:12px">'+esc(x.start||'不限')+'<br>～ '+esc(x.end||'不限')+'</td>'+
+      '<td><span class="pill '+ST_PILL[x.state]+'">'+ST_TXT[x.state]+'</span></td><td><button class="linkbtn" onclick="copyText(\''+esc(actUrl(x))+'\')">複製網址</button><div class="muted" style="font-size:11px">'+(x.def?'原本的網址':'?a='+esc(x.id))+'</div></td>'+
+      '<td style="white-space:nowrap">'+(x.id===A.data.act?'<span class="pill b">目前</span>':'<button class="btn sm ghost" onclick="switchAct(\''+esc(x.id)+'\')">切換</button>')+' <button class="btn sm ghost" onclick="editActDlg(\''+esc(x.id)+'\')">設定</button>'+
+      ' <button class="linkbtn" onclick="moveAct('+i+',-1)">↑</button><button class="linkbtn" onclick="moveAct('+i+',1)">↓</button></td></tr>'}).join('')+'</table></div>'+
+    '<button class="addchild" onclick="editActDlg(\'\')">＋ 新增活動</button></div>';
+  return h;
+}
+function moveAct(i,d){var L=A.data.acts,j=i+d;if(j<0||j>=L.length)return;var t=L[i];L[i]=L[j];L[j]=t;renderAdmin();
+  api('admSortActs',TK(),L.map(function(x){return x.id})).then(function(){toast('已調整順序')}).catch(fail)}
+function dtLocal(s){var m=String(s||'').match(/^(\d{4})\/(\d{2})\/(\d{2}) (\d{2}):(\d{2})$/);return m?m[1]+'-'+m[2]+'-'+m[3]+'T'+m[4]+':'+m[5]:''}
+function editActDlg(id){
+  var x=id?(A.data.acts||[]).filter(function(q){return q.id===id})[0]:null,isNew=!x;
+  x=x||{id:'',mode:'單場',title:'',term:'',year:'',sem:'',grades:[],start:'',end:'',school:true,note:''};
+  A.editAct={isNew:isNew,id:x.id,mode:x.mode,grades:(x.grades||[]).slice()};
+  showModal('<h3>'+(isNew?'新增活動':'活動設定')+'</h3>'+
+    '<div class="field"><label>報名頁標題 <span class="req">*</span></label><input class="inp" id="ea_title" maxlength="40" value="'+esc(x.title)+'" placeholder="例如：九年級暑假模擬考"><div class="lock" style="margin-top:2px">家長頁大標題會自動加上「報名」（意願登記加「意願登記」）。</div></div>'+
+    '<div class="g2"><div class="field"><label>期別名稱 <span class="req">*</span></label><input class="inp" id="ea_term" maxlength="40" value="'+esc(x.term)+'" placeholder="例如：115 暑假"><div class="lock" style="margin-top:2px">也是試算表分頁名稱</div></div>'+
+    '<div class="field"><label>網址代碼 <span class="req">*</span></label><input class="inp" id="ea_id" maxlength="20" value="'+esc(x.id)+'" placeholder="例如：mock9" '+(isNew?'':'disabled')+'><div class="lock" style="margin-top:2px">'+(isNew?'英文或數字，建立後不能改':'網址 ?a='+esc(x.id)+(x.def?'（也可用原本的網址）':''))+'</div></div></div>'+
+    '<div class="field"><label>報名模式</label><select class="inp" id="ea_mode" onchange="A.editAct.mode=this.value;document.getElementById(\'ea_md\').textContent=MODE_DESC[this.value];document.getElementById(\'ea_grw\').style.display=this.value===\'意願\'?\'\':\'none\'">'+['選堂','整期','單場','意願'].map(function(m){return '<option value="'+m+'" '+(m===x.mode?'selected':'')+'>'+m+(m==='意願'?'登記':'制')+'</option>'}).join('')+'</select><div class="lock" id="ea_md" style="margin-top:2px">'+MODE_DESC[x.mode]+'</div>'+
+      (!isNew?'<div class="lock" style="color:var(--amber)">已經有人報名後請不要改模式。</div>':'')+'</div>'+
+    '<div class="g2"><div class="field"><label>報名開始（空白＝不限）</label><input class="inp" type="datetime-local" id="ea_start" value="'+dtLocal(x.start)+'"></div>'+
+    '<div class="field"><label>報名截止（空白＝不限）</label><input class="inp" type="datetime-local" id="ea_end" value="'+dtLocal(x.end)+'"></div></div>'+
+    '<div class="lock">時間到自動開放、過了截止時間自動關閉；總覽的開關關掉時一律不開放。</div>'+
+    '<div class="field" id="ea_grw" style="'+(x.mode==='意願'?'':'display:none')+'"><label>開放年級 <span class="req">*</span></label><div class="grades" id="ea_gr">'+eaGradesHTML()+'</div><div class="lock" style="margin-top:2px">其他模式依'+'課程的年級開放，不用選。</div></div>'+
+    '<div class="field"><label class="radios" style="flex-direction:row;font-weight:400"><input type="checkbox" id="ea_school" '+(x.school?'checked':'')+'> 班外生要填「就讀學校」</label></div>'+
+    '<div class="g2"><div class="field"><label>學年度（點名表用）</label><input class="inp" id="ea_year" maxlength="10" value="'+esc(x.year)+'"></div><div class="field"><label>學期</label><input class="inp" id="ea_sem" maxlength="10" value="'+esc(x.sem)+'"></div></div>'+
+    '<div class="field"><label>報名頁下方說明（選填）</label><textarea class="inp" id="ea_note" rows="3" maxlength="300">'+esc(x.note)+'</textarea></div>'+
+    '<div class="mbtns"><button class="btn ghost" onclick="closeModal()">取消</button><button class="btn" onclick="saveAct()">'+(isNew?'建立活動':'儲存')+'</button></div>');
+}
+function eaGradesHTML(){var E=A.editAct;return GRADES.map(function(g){return '<button class="'+(E.grades.indexOf(g)>=0?'on':'')+'" onclick="eaGrade(\''+g+'\')">'+g+'</button>'}).join('')}
+function eaGrade(g){var a=A.editAct.grades,i=a.indexOf(g);i>=0?a.splice(i,1):a.push(g);document.getElementById('ea_gr').innerHTML=eaGradesHTML()}
+function saveAct(){
+  var E=A.editAct,v=function(id){var e=document.getElementById(id);return e?e.value:''};
+  var s={id:E.isNew?v('ea_id').trim():E.id,mode:v('ea_mode'),title:v('ea_title'),term:v('ea_term'),start:v('ea_start'),end:v('ea_end'),grades:E.grades,
+    school:document.getElementById('ea_school').checked,year:v('ea_year'),sem:v('ea_sem'),note:v('ea_note')};
+  busy(true);api('admSaveAct',TK(),s,E.isNew).then(function(r){closeModal();A.editAct=null;toast(E.isNew?'已建立活動（先關閉報名，設定好再開放）':'已儲存');
+    if(E.isNew){A.act=r.id;store(ACT_STORE,r.id);A.tab='setup'}A.cv=null;return loadAdmin()}).catch(fail)}
+/* 每堂課下方的「免費／優惠名單」區塊：可直接帶入小胡系統某個班級的學生，再刪掉不適用的人 */
+function listBoxHTML(c,i){
+  var L=A.editLists,keys=Object.keys(L),k=c.freeKey||'';
+  var h='<div class="lbox"><div class="lhd"><label>免費／優惠名單</label><select class="inp" onchange="pickList('+i+',this.value)">'+
+    '<option value="" '+(!k&&!c._new?'selected':'')+'>無（大家都照原價）</option>'+
+    keys.map(function(n){return '<option value="'+esc(n)+'" '+(n===k&&!c._new?'selected':'')+'>'+esc(n)+'（'+(L[n]||[]).length+' 人）</option>'}).join('')+
+    '<option value="__new" '+(c._new?'selected':'')+'>＋ 建立新名單…</option></select></div>';
+  if(c._new){
+    h+='<div style="display:flex;gap:8px;margin-top:8px"><input class="inp" id="nl_'+i+'" maxlength="30" placeholder="名單名稱，例如：週六社會班" onkeydown="if(event.key===\'Enter\')makeList('+i+')"><button class="btn sm" onclick="makeList('+i+')">建立</button><button class="btn sm ghost" onclick="A.editCourses['+i+']._new=false;renderAdmin()">取消</button></div>';
+    return h+'</div>';
+  }
+  if(!k)return h+'</div>';
+  var names=L[k]||[],tabs=A.data.rosterTabs||[];
+  var share=A.editCourses.filter(function(o,j){return j!==i&&o.freeKey===k}).map(function(o){return o.grade+o.subject});
+  h+='<div class="g2 mini" style="margin-top:8px"><div><label>名單上的學生</label><select class="inp" onchange="A.editCourses['+i+'].disc=this.value===\'disc\';renderAdmin()"><option value="free" '+(c.disc?'':'selected')+'>免費</option><option value="disc" '+(c.disc?'selected':'')+'>優惠價</option></select></div>'+
+    (c.disc?'<div><label>優惠價（'+(AMODE()==='整期'?'整期':AMODE()==='單場'?'每場':'每堂')+'）</label><input class="inp" type="number" value="'+(c.lp||'')+'" placeholder="例如 1000" onchange="A.editCourses['+i+'].lp=+this.value"></div>':'<div></div>')+'</div>'+
+    '<div class="mini" style="margin-top:8px"><label>從小胡系統帶入整個班級的學生</label><div style="display:flex;gap:8px"><select class="inp" id="imp_'+i+'"><option value="">選擇小胡系統的班級…</option>'+
+      tabs.map(function(t,j){return '<option value="'+j+'">'+esc(t.name)+'（'+t.names.length+' 人）</option>'}).join('')+'</select><button class="btn sm" style="white-space:nowrap" onclick="importTab('+i+')">帶入</button></div></div>'+
+    '<div class="mini" style="margin-top:8px"><label>名單上的學生（'+names.length+' 人）— 點 ✕ 可以移除</label><div class="nchips">'+
+      (names.map(function(n,j){return '<span class="nchip">'+esc(n)+'<button onclick="rmName('+i+','+j+')" title="移除">✕</button></span>'}).join('')||'<span class="muted">名單還是空的。可以從上面帶入小胡系統的班級，或在下面手動加入。</span>')+'</div>'+
+      '<div style="display:flex;gap:8px;margin-top:8px"><input class="inp" id="an_'+i+'" placeholder="手動加入姓名（多位請用逗號分開）" onkeydown="if(event.key===\'Enter\')addName('+i+')"><button class="btn sm ghost" style="white-space:nowrap" onclick="addName('+i+')">加入</button>'+
+      (names.length?'<button class="btn sm ghost" style="white-space:nowrap" onclick="clearNames('+i+')">清空</button>':'')+'</div></div>'+
+    (share.length?'<div class="lock">🔗 這份名單也用在：'+esc(share.join('、'))+'，在任一處修改都會一起變動。</div>':'')+
+    '<div class="lock">帶入只是把當下的學生複製進來，之後小胡系統有新同學要再帶入一次（已在名單上的不會重複）。只限選「班內生」報名的學生；姓名比對會忽略空白、臺／台。記得按最下面的「儲存課程與名單」。</div></div>';
+  return h;
+}
+function pickList(i,v){var c=A.editCourses[i];if(v==='__new'){c._new=true}else{c._new=false;c.freeKey=v;if(!v){c.disc=false;c.lp=0}}renderAdmin();if(v==='__new')setTimeout(function(){var e=document.getElementById('nl_'+i);if(e)e.focus()},30)}
+function makeList(i){var e=document.getElementById('nl_'+i),n=e?e.value.trim():'';if(!n){toast('請輸入名單名稱');return}
+  if(!A.editLists[n])A.editLists[n]=[];var c=A.editCourses[i];c.freeKey=n;c._new=false;renderAdmin()}
+function listOf(i){var k=A.editCourses[i].freeKey;return A.editLists[k]=A.editLists[k]||[]}
+function mergeNames(i,arr){var a=listOf(i),have={},n=0;a.forEach(function(q){have[norm(q)]=1});
+  arr.forEach(function(q){q=String(q||'').trim();var k=norm(q);if(!k||have[k])return;have[k]=1;a.push(q);n++});return n}
+function importTab(i){var s=document.getElementById('imp_'+i),t=(A.data.rosterTabs||[])[s&&s.value!==''?+s.value:-1];
+  if(!t){toast('請先選擇小胡系統的班級');return}
+  var n=mergeNames(i,t.names);toast(n?('已從「'+t.name+'」帶入 '+n+' 位'):'這個班級的學生都已經在名單上了');renderAdmin()}
+function addName(i){var e=document.getElementById('an_'+i),v=e?e.value:'';var n=mergeNames(i,v.split(/[,，、;；\n\t]+/));
+  if(!n){toast(v.trim()?'已經在名單上了':'請輸入姓名');return}renderAdmin();setTimeout(function(){var q=document.getElementById('an_'+i);if(q)q.focus()},30)}
+function rmName(i,j){listOf(i).splice(j,1);renderAdmin()}
+function clearNames(i){var k=A.editCourses[i].freeKey;A.editLists[k]=[];renderAdmin()}
+
+/* 班內生名單（小胡系統＋其他班內生） */
+function rosterCardHTML(ri){
+  var cnt=ri.counts||{},tot=0;Object.keys(cnt).forEach(function(g){tot+=cnt[g]});
+  if(!A.editExtra)A.editExtra=JSON.parse(JSON.stringify(A.data.extraRoster||{}));
+  var EX=A.editExtra,eg=A.exGrade||GRADES[0];
+  var h='<div class="card"><h2>班內生名單</h2>'+
+    '<div class="notice '+(A.data.rosterError?'bad':'ok')+'" style="margin-top:0">目前讀取：<b>'+esc(ri.file||'（尚未讀取）')+'</b><br>最後成功讀取 '+esc(ri.updated||'—')+'，連同下方「其他班內生」共 '+tot+' 位（每 4 小時自動更新）'+(A.data.rosterError?'<br>⚠️ 最近一次讀取失敗（'+esc(A.data.rosterError.time)+'）：'+esc(A.data.rosterError.msg):'')+'</div>'+
+    '<div class="pills">'+GRADES.filter(function(g){return cnt[g]}).map(function(g){return '<span class="pill">'+g+' '+cnt[g]+' 人</span>'}).join('')+'</div>'+
+    '<p class="muted">家長選「班內生」但姓名＋年級不在名單時，會提醒家長，並在名單標示「待確認」。</p>'+
+    '<div class="mbtns" style="justify-content:flex-start"><button class="btn sm ghost" onclick="reloadRoster()">立即重新讀取</button></div>';
+  h+='<div class="field" style="border-top:1px solid var(--line);padding-top:12px"><label>其他班內生（家教學生等，不在小胡系統裡的）</label>'+
+    '<div class="chips">'+GRADES.map(function(g){var n=(EX[g]||[]).length;return '<button class="'+(g===eg?'on':'')+'" onclick="A.exGrade=\''+g+'\';renderAdmin()">'+g+(n?' '+n:'')+'</button>'}).join('')+'</div>'+
+    '<textarea class="inp" rows="4" style="margin-top:8px" placeholder="'+eg+'的其他班內生，一行一位&#10;王小明&#10;陳小華" oninput="exEdit(this)">'+esc((EX[eg]||[]).join('\n'))+'</textarea>'+
+    '<div class="mbtns" style="justify-content:flex-start;margin-top:8px"><button class="btn sm" onclick="saveExtra()">儲存其他班內生</button></div>'+
+    '<div class="lock">先點年級，再貼上姓名。這裡的學生會和小胡系統的名單一起算成班內生，報名時不會被標成「待確認」。</div></div>';
+  if(A.role==='admin'){
+    var tm=A.data.tabMap||{};
+    h+='<div class="field" style="border-top:1px solid var(--line);padding-top:12px"><label>換學期時：貼上新學期小胡系統的網址</label><div style="display:flex;gap:8px"><input class="inp" id="rs_url" placeholder="https://docs.google.com/spreadsheets/d/…"><button class="btn sm" style="white-space:nowrap" onclick="setRosterSheet()">更換並讀取</button></div>'+
+      '<div class="lock">新學期的小胡系統是新檔案，貼上之前請先把它<b>分享給 starmath1505</b>（檢視者即可）。系統會先試讀，讀得到學生才會更換；讀不到會顯示原因，原本的檔案不受影響。</div></div>'+
+      '<details style="margin-top:10px"><summary class="muted" style="cursor:pointer">分頁 → 年級對應（管理者）</summary><p class="muted">系統依分頁名稱或 A1 標題猜年級（七/八/九/高一…）。猜錯或不該算的分頁，在這裡指定。</p>'+
+      '<table class="tm">'+(ri.tabs||[]).map(function(t){var v=tm.hasOwnProperty(t.name)?(tm[t.name]===''?'__none':tm[t.name]):'__auto';
+        return '<tr><td>'+esc(t.name)+'</td><td class="muted">'+t.count+' 人</td><td><select data-tab="'+esc(t.name)+'" class="tmsel"><option value="__auto" '+(v==='__auto'?'selected':'')+'>自動（'+esc(t.guess||'不使用')+'）</option>'+
+        GRADES.map(function(g){return '<option value="'+g+'" '+(v===g?'selected':'')+'>'+g+'</option>'}).join('')+'<option value="__none" '+(v==='__none'?'selected':'')+'>不使用</option></select></td></tr>'}).join('')+'</table>'+
+      '<div class="mbtns"><button class="btn sm" onclick="saveTabMap()">儲存對應並重新讀取</button></div></details>';
+  }
+  return h+'</div>';
+}
+function exEdit(t){var g=A.exGrade||GRADES[0];A.editExtra[g]=t.value.split(/\n/).map(function(q){return q.trim()}).filter(Boolean)}
+function saveExtra(){busy(true);api('admSaveExtraRoster',TK(),A.editExtra).then(function(r){toast('已儲存，其他班內生共 '+r.count+' 位');return loadAdmin()}).catch(fail)}
+function moveCourse(i,d){var a=A.editCourses,j=i+d;if(j<0||j>=a.length)return;var t=a[i];a[i]=a[j];a[j]=t;renderAdmin()}
+function saveCourses(){
+  var bad=A.editCourses.filter(function(c){return c.freeKey&&c.disc&&!(c.lp>0)})[0];
+  if(bad){toast(bad.grade+bad.subject+'：請填優惠價，或改選「免費」');return}
+  var big=A.editCourses.filter(function(c){return c.freeKey&&c.disc&&c.lp>=c.pin})[0];
+  if(big){toast(big.grade+big.subject+'：優惠價要低於班內生價');return}
+  if(A.editCourses.some(function(c){return c._new})){toast('還有名單沒有按「建立」');return}
+  var list=A.editCourses.map(function(c){return {id:c.id,grade:c.grade,subject:c.subject,d1:c.d1,d2:c.d2,pin:c.pin,pout:c.pout,freeKey:c.freeKey||'',lp:(c.freeKey&&c.disc)?c.lp:0,open:c.open}});
+  busy(true);api('admSaveCourses',TK(),list,A.editLists).then(function(r){A.editCourses=null;A.editLists=null;toast('課程與名單已儲存'+(r.changed?('，'+r.changed+' 筆金額已重算'):''));return loadAdmin()}).catch(fail)}
+function reloadRoster(){busy(true);api('admRefreshRoster',TK()).then(function(){toast('班內生名單已更新');return loadAdmin()}).catch(function(e){fail(e);loadAdmin()})}
+function saveTabMap(){var m={};document.querySelectorAll('.tmsel').forEach(function(s){var v=s.value;if(v==='__auto')return;m[s.getAttribute('data-tab')]=v==='__none'?'':v});
+  busy(true);api('admSaveTabMap',TK(),m).then(function(){toast('已儲存並重新讀取');return loadAdmin()}).catch(function(e){fail(e);loadAdmin()})}
+function setRosterSheet(){var u=document.getElementById('rs_url').value.trim();if(!u){toast('請貼上網址');return}busy(true);
+  api('admSetRosterSheet',TK(),u).then(function(r){var n=0;Object.keys(r.counts||{}).forEach(function(g){n+=r.counts[g]});toast('已更換為「'+(r.file||'')+'」，讀到 '+n+' 位學生');return loadAdmin()}).catch(fail)}
+function newTermDlg(){var ex=AMODE()==='選堂',w=ex?'段考':'一期';showModal('<h3>開新'+(ex?'一次段考':'一期')+'</h3><p class="muted">目前 '+A.data.regs.length+' 筆資料會<b>原封不動留在</b>試算表的「'+esc(A.data.settings.sheet||'')+'」分頁；系統另開一個以新名稱命名的分頁，報名頁從空白開始，並先「關閉報名」。</p><div class="field"><label>新的'+(ex?'段考名稱':'期別名稱')+'</label><input class="inp" id="nt" placeholder="'+(ex?'例如：115-2 第一次段考':'例如：116 暑假')+'"></div><div class="mbtns"><button class="btn ghost" onclick="closeModal()">取消</button><button class="btn red" onclick="doNewTerm()">確定開新'+w+'</button></div>')}
+function doNewTerm(){var t=document.getElementById('nt').value.trim();if(!t){toast('請輸入新的名稱');return}closeModal();busy(true);api('admNewTerm',TK(),t).then(function(r){toast('已開新分頁「'+r.sheet+'」，舊資料留在「'+r.old+'」');return loadAdmin()}).catch(fail)}
+
+/* ----- 權限 ----- */
+function tPerm(){
+  var s=A.pw||{};
+  return '<div class="card"><h2>管理頁網址</h2><p class="muted" style="margin-top:0">管理頁要用這個網址才進得來（舊的 <b>?admin</b> 已失效）。請加到書籤，並只給主任；網址外流時按「更換網址」，舊網址會立刻失效。</p>'+
+    '<div style="display:flex;gap:8px"><input class="inp" id="adm_url" readonly value="'+esc(s.url||'讀取中…')+'" onclick="this.select()"><button class="btn sm" style="white-space:nowrap" onclick="copyText(document.getElementById(\'adm_url\').value)">複製</button><button class="btn sm ghost" style="white-space:nowrap" onclick="newKeyDlg()">更換網址</button></div></div>'+
+   '<div class="card"><h2>密碼</h2><p class="muted" style="margin-top:0">每種身分一組密碼（至少 6 碼），登入後保留 14 天。<b>改任何一組密碼，所有人都要重新登入</b>（您這台不用）。主任密碼留空並儲存 = 停用主任身分。密碼連續錯 5 次會暫停登入 15 分鐘。</p>'+
+   [['admin','管理者','全部功能，含權限設定、班內生名單來源'],['director','主任','除了「權限」與小胡系統網址以外全部']].map(function(o){
+     return '<div class="setc"><div class="hd"><div><b>'+o[1]+'</b> <span class="pill '+(s[o[0]]?'g':'')+'">'+(A.pw?(s[o[0]]?'已設定':'未設定'):'…')+'</span><div class="muted">'+o[2]+'</div></div></div>'+
+       '<div style="display:flex;gap:8px;margin-top:8px"><input class="inp" type="text" id="pw_'+o[0]+'" placeholder="輸入新密碼（至少 6 碼）" autocomplete="off"><button class="btn sm" onclick="setPw(\''+o[0]+'\')">儲存</button></div></div>'}).join('')+'</div>';
+}
+function setPw(role){var v=document.getElementById('pw_'+role).value.trim();busy(true);
+  api('admSetPw',TK(),role,v).then(function(r){busy(false);if(r.token){A.token=r.token;store(TOKEN_KEY,r.token)}A.pw=null;if(role==='admin')A.data.weakPw=false;toast('已更新密碼');renderAdmin()}).catch(fail)}
+function newKeyDlg(){showModal('<h3>更換管理頁網址？</h3><p class="muted">更換後，舊的管理頁網址立刻失效，書籤要重新儲存，也要把新網址給主任。已登入的人不用重新登入。</p><div class="mbtns"><button class="btn ghost" onclick="closeModal()">取消</button><button class="btn red" onclick="doNewKey()">更換網址</button></div>')}
+function doNewKey(){closeModal();busy(true);api('admNewKey',TK()).then(function(r){busy(false);BOOT.k=r.key;try{history.replaceState(null,'','?k='+encodeURIComponent(r.key))}catch(e){}A.pw=null;renderAdmin();
+  showModal('<h3>新的管理頁網址</h3><p class="muted">請複製後重新加入書籤。</p><textarea class="inp" id="nk_url" style="height:90px" readonly>'+esc(r.url)+'</textarea><div class="mbtns"><button class="btn ghost" onclick="closeModal()">關閉</button><button class="btn" onclick="copyText(document.getElementById(\'nk_url\').value)">複製網址</button></div>')}).catch(fail)}
+
+/* ================= 啟動 ================= */
+function urlParams(){var q={};location.search.replace(/^\?/,'').split('&').forEach(function(s){if(!s)return;var i=s.indexOf('=');
+  try{q[decodeURIComponent(i<0?s:s.slice(0,i))]=decodeURIComponent((i<0?'':s.slice(i+1)).replace(/\+/g,' '))}catch(e){}});return q}
+function startApp(){
+  initActMode();
+  if(BOOT.mode==='admin'){tlxInit().then(function(){A.token=store(TOKEN_KEY);renderAdmin();if(A.token)loadAdmin()})}else{renderParent()}
+}
+(function(){
+  var q=urlParams();
+  document.getElementById('app').innerHTML='<div style="padding:90px 20px;text-align:center"><div class="spin" style="margin:0 auto 12px"></div><div class="muted">載入中…</div></div>';
+  api('boot',{a:q.a||'',k:q.k||''}).then(function(r){
+    BOOT=r.boot;document.title=r.title;startApp();
+  }).catch(function(e){
+    BOOT={mode:'parent',version:'',error:String(e&&e.message||e),notFound:false};
+    document.title='東立活動報名';initActMode();renderParent();
+  });
+})();
+</script>
+</body>
+</html>
