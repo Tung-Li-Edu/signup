@@ -455,7 +455,7 @@ function cSfx(){return AMODE()==='選堂'?'段考複習':''}
 function switchAct(id){if(!id||id===A.act)return;A.act=id;store(ACT_STORE,id);A.cv=null;A.sel={};A.course='all';A.listType='all';A.printSel=[];A.editAct=null;if(A.tab==='acts')A.tab='overview';loadAdmin()}
 function loadAdmin(){
   busy(true);
-  return api('admData',TK()).then(function(d){busy(false);A.data=d;A.act=d.act;store(ACT_STORE,d.act);A.role=d.role;GRADES=d.grades||GRADES;A.editCourses=null;A.editLists=null;A.editExtra=null;A.X=null;A.sel={};renderAdmin()}).catch(function(e){busy(false);if(A.token)fail(e);renderAdmin()});
+  return api('admData',TK()).then(function(d){busy(false);A.data=d;A.act=d.act;store(ACT_STORE,d.act);A.role=d.role;GRADES=d.grades||GRADES;A.editCourses=null;A.editLists=null;A.editLinks=null;A.editExtra=null;A.X=null;A.sel={};renderAdmin()}).catch(function(e){busy(false);if(A.token)fail(e);renderAdmin()});
 }
 function courseById(id){var cs=A.data.courses;for(var i=0;i<cs.length;i++)if(cs[i].id===id)return cs[i];return null}
 function courseName(cid){var c=courseById(cid);return c?(c.grade+c.subject):'（已刪除的課程）'}
@@ -482,6 +482,92 @@ function pendingCheck(r){return r.type==='班內生'&&!r.decline&&!r.verified&&!
 function totalOf(r){return r.total||0}
 function courseRoster(cid){return inCourse(cid).sort(function(a,b){return a.id-b.id})}
 function findReg(id){return A.data.regs.filter(function(x){return x.id===id})[0]}
+
+/* ----- 免費名單列入 ----- */
+function isImp(r,cid){return (r.imp||{})[cid]===1}
+/* 後台列入之後，又從免費名單（小胡系統）消失的人 */
+function goneFromList(r,cid){var c=courseById(cid);if(!isImp(r,cid)||!c||!c.freeKey)return false;var k=norm(r.name);return !(A.data.freeLists[c.freeKey]||[]).some(function(n){return norm(n)===k})}
+/* 免費名單上還沒算進這堂課的人：w＝''（完全沒填）｜other（報了別的課）｜decline（回覆不報名）｜skip（按過這次不上）｜out（填成班外生） */
+function listLeft(c){
+  if(!c||!c.freeKey||c.lp>0||isIntent())return [];
+  var by={},dec={},sk={};
+  active().forEach(function(r){by[dupKey(r)]=r});X().decOnly.forEach(function(r){dec[dupKey(r)]=1});
+  ((A.data.skips||{})[c.id]||[]).forEach(function(k){sk[k]=1});
+  return (A.data.freeLists[c.freeKey]||[]).map(function(n){var k=norm(n)+'|'+c.grade,r=by[k];
+    if(r&&r.courses.indexOf(c.id)>=0)return null;
+    return {name:n,w:r&&r.type==='班外生'?'out':sk[k]?'skip':dec[k]?'decline':r?'other':'',r:r}}).filter(Boolean);
+}
+function leftN(c){return listLeft(c).filter(function(o){return o.w===''||o.w==='other'}).length}
+function importDlg(cid){
+  var c=courseById(cid),L=listLeft(c),ri=A.data.rosterInfo||{},lk=(A.data.listLinks||{})[c.freeKey];
+  var note={other:function(o){return '家長有報名：'+o.r.courses.map(function(x){var q=courseById(x);return q?q.subject:''}).filter(Boolean).join('、')},decline:function(){return '家長回覆不報名'},skip:function(){return '已按過「這次不上」'},out:function(){return '家長填成班外生，請先到「名單」處理'}};
+  showModal('<h3>匯入免費名單</h3><p class="muted" style="margin:0">'+esc(c.grade+c.subject)+'｜名單「'+esc(c.freeKey)+'」<br>'+
+    (lk?'跟著小胡系統「'+esc(lk.tab)+'」，最後更新 '+esc(ri.updated||'—')+' <button class="linkbtn" onclick="importRefresh(\''+esc(cid)+'\')">立即更新</button>':'手動名單（可到「課程設定」改成跟著小胡系統）')+'</p>'+
+    '<p style="margin:10px 0 4px">勾選的人會算進人數和點名單，金額 $0。不來的請取消勾選。</p>'+
+    '<div class="list" id="impL">'+(L.map(function(o,i){var dis=o.w==='out',on=o.w===''||o.w==='other';
+      return '<label class="row" style="cursor:pointer"><input type="checkbox" class="impc" value="'+i+'" style="width:22px;height:22px;flex:none" '+(on?'checked':'')+' '+(dis?'disabled':'')+' onchange="impCount()"><div class="who"><b>'+esc(o.name)+'</b>'+(o.w?'<div class="m">'+esc(note[o.w](o))+'</div>':'')+'</div></label>'}).join('')||'<div class="empty">名單上的人都已經列入了</div>')+'</div>'+
+    '<div class="mbtns"><button class="btn ghost" onclick="closeModal()">取消</button>'+(L.length?'<button class="btn" id="impB" onclick="doImport(\''+esc(cid)+'\')"></button>':'')+'</div>');
+  A.impL=L;impCount();
+}
+function impSel(){return Array.prototype.slice.call(document.querySelectorAll('.impc')).filter(function(e){return e.checked}).map(function(e){return A.impL[+e.value].name})}
+function impCount(){var b=document.getElementById('impB');if(!b)return;var n=impSel().length;b.textContent='匯入 '+n+' 人';b.disabled=!n}
+function importRefresh(cid){closeModal();busy(true);api('admRefreshRoster',TK()).then(function(){return loadAdmin()}).then(function(){importDlg(cid)}).catch(fail)}
+function doImport(cid){var ns=impSel();if(!ns.length)return;closeModal();busy(true);
+  api('admImportList',TK(),cid,ns).then(function(r){return loadAdmin().then(function(){toast('已列入 '+r.n+' 人'+(r.outside.length?'；'+r.outside.join('、')+' 填成班外生，未列入':''))})}).catch(fail)}
+function dropDlg(id,cid){var r=findReg(id);showModal('<h3>這次不上？</h3><p>'+esc(r.name)+'｜'+esc(courseName(cid))+'</p><p class="muted">會從這堂課的人數和點名單拿掉'+(r.courses.length>1?'，其他報名的課不受影響':'')+'。之後要加回來，再按「匯入免費名單」勾選即可。</p><div class="mbtns"><button class="btn ghost" onclick="closeModal()">取消</button><button class="btn red" onclick="doDrop('+id+',\''+esc(cid)+'\')">這次不上</button></div>')}
+function doDrop(id,cid){closeModal();busy(true);api('admDropCourse',TK(),id,cid).then(function(){return loadAdmin()}).then(function(){toast('已從人數中拿掉')}).catch(fail)}
+
+/* ----- 後台新增學生 ----- */
+function addDlg(cid){
+  var c=cid?courseById(cid):null,gs=addGrades();
+  A.add={type:'班內生',grade:c?c.grade:(gs.length===1?gs[0]:''),text:'',courses:c?[c.id]:[],modes:{},title:'',contact:'',inviter:'',school:'',note:''};
+  renderAdd();setTimeout(function(){var e=document.getElementById('ad_t');if(e)e.focus()},50);
+}
+function addGrades(){if(isIntent()){var g=curAct().grades||[];return g.length?g:GRADES}return GRADES.filter(function(g){return A.data.courses.some(function(c){return c.grade===g})})}
+function addNames(){var s={};return A.add.text.split(/[\n,，、;；\t]+/).map(function(q){return q.trim()}).filter(function(q){var k=norm(q);if(!k||s[k])return false;s[k]=1;return true})}
+function addFee(n,c){var D=A.add,t=nOf(c);if(D.type==='班外生')return t*c.pout;
+  var on=c.freeKey&&(A.data.freeLists[c.freeKey]||[]).some(function(q){return norm(q)===norm(n)});return t*(on?(c.lp||0):c.pin)}
+function addSet(k,v){A.add[k]=v;if(k==='grade'){A.add.courses=[];A.add.modes={}}renderAdd()}
+function addTog(cid){var a=A.add.courses,i=a.indexOf(cid);if(i>=0)a.splice(i,1);else a.push(cid);renderAdd()}
+function addMode(cid,m){A.add.modes[cid]=m;renderAdd()}
+function addSum(){
+  var D=A.add,ns=addNames(),e=document.getElementById('ad_s'),b=document.getElementById('ad_b');if(!e)return;
+  var cs=D.courses.map(courseById).filter(Boolean),t='',tot=0,has=0;
+  ns.forEach(function(n){var old=active().filter(function(r){return norm(r.name)===norm(n)&&r.grade===D.grade})[0];if(old)has++;
+    cs.forEach(function(c){if(!old||(old.type===D.type&&old.courses.indexOf(c.id)<0))tot+=addFee(n,c)})});
+  if(ns.length)t='共 '+ns.length+' 位'+(isIntent()||!cs.length?'':'，新增應繳合計 <b>'+money(tot)+'</b>')+(has?'<br>其中 '+has+' 位已經有報名，'+(isIntent()?'會略過':'只會加上還沒報的課'):'');
+  e.innerHTML=t;b.textContent='新增'+(ns.length?' '+ns.length+' 位':'');b.disabled=!(ns.length&&D.grade&&(isIntent()||cs.length));
+}
+function renderAdd(){
+  var D=A.add,out=D.type==='班外生',old=document.querySelector('#modal .sheet'),top=old?old.scrollTop:0;
+  function inp(k,l,p){return '<div><label>'+l+'（選填）</label><input class="inp" value="'+esc(D[k])+'" placeholder="'+(p||'')+'" oninput="A.add.'+k+'=this.value"></div>'}
+  function chips(a,k){return '<div class="chips">'+a.map(function(v){return '<button class="'+(D[k]===v?'on':'')+'" onclick="addSet(\''+k+'\',\''+v+'\')">'+v+'</button>'}).join('')+'</div>'}
+  var cs=A.data.courses.filter(function(c){return c.grade===D.grade});
+  var h='<h3>新增學生</h3><div class="field"><label>身分</label>'+chips(['班內生','班外生'],'type')+'</div>'+
+    '<div class="field"><label>年級</label>'+chips(addGrades(),'grade')+'</div>'+
+    '<div class="field"><label>姓名（可以一次多位，一行一位）</label><textarea class="inp" id="ad_t" rows="3" placeholder="王小明&#10;陳小華" oninput="A.add.text=this.value;addSum()">'+esc(D.text)+'</textarea></div>';
+  if(!isIntent())h+='<div class="field"><label>'+unitA()+'</label>'+(D.grade?'<div class="list" style="margin-top:0">'+cs.map(function(c){var on=D.courses.indexOf(c.id)>=0,n=nOf(c);
+    return '<div class="row"><button class="chk '+(on?'nv':'')+'" aria-label="選擇'+esc(c.subject)+'" onclick="addTog(\''+esc(c.id)+'\')">'+(on?'✓':'')+'</button><div class="who" style="cursor:pointer" onclick="addTog(\''+esc(c.id)+'\')"><b>'+esc(c.subject)+'</b>'+(c.open?'':' <span class="pill r">已關閉</span>')+'<div class="m">'+money(n*(out?c.pout:c.pin))+(!out&&c.freeKey?'（名單上的學生 '+money(n*(c.lp||0))+'）':'')+'</div></div>'+
+      (on&&hasModeA()?'<select class="msel" onchange="addMode(\''+esc(c.id)+'\',this.value)">'+['現場','線上','影片'].map(function(m){return '<option value="'+m+'" '+((D.modes[c.id]||'現場')===m?'selected':'')+'>'+MODE_LB[m]+'</option>'}).join('')+'</select>':'')+'</div>'}).join('')+'</div>':'<div class="muted">請先選年級</div>')+'</div>';
+  if(out||isIntent())h+='<div class="g2 mini" style="margin-top:10px">'+inp('title','家長稱謂','例如：王媽媽')+inp('contact','聯絡電話')+(out?inp('school','就讀學校')+inp('inviter','邀請人'):'')+'</div>'+
+    '<div class="muted" style="margin-top:4px">一次加多位時，這些資料會套用到每一位。</div>';
+  h+='<div class="g2 mini" style="margin-top:10px"><div style="grid-column:1/-1"><label>備註（選填）</label><input class="inp" value="'+esc(D.note)+'" oninput="A.add.note=this.value"></div></div>'+
+    '<div id="ad_s" style="margin-top:12px"></div><div class="mbtns"><button class="btn ghost" onclick="closeModal()">取消</button><button class="btn" id="ad_b" onclick="doAdd()"></button></div>';
+  if(old)old.innerHTML=h;else showModal(h);
+  var m=document.getElementById('modal');m.onclick=null; /* 點到旁邊不要關掉，免得打好的姓名不見 */
+  m.querySelector('.sheet').scrollTop=top;addSum();
+}
+function doAdd(){
+  var D=A.add,p={type:D.type,grade:D.grade,names:addNames(),courses:D.courses,modes:D.modes,title:D.title,contact:D.contact,inviter:D.inviter,school:D.school,note:D.note};
+  busy(true);api('admAddRegs',TK(),p).then(function(r){closeModal();return loadAdmin().then(function(){
+    var L=[];
+    if(r.joined.length)L.push('<p>原本就有報名，已加上新的課：<b>'+esc(r.joined.join('、'))+'</b></p>');
+    if(r.same.length)L.push('<p>原本就報過了，沒有變動：<b>'+esc(r.same.join('、'))+'</b></p>');
+    if(r.other.length)L.push('<div class="notice bad">沒有加入：<b>'+esc(r.other.join('、'))+'</b> 已經用另一種身分（班內生／班外生）報名，請到「名單」確認。</div>');
+    if(r.notIn.length)L.push('<div class="notice warn">不在班內生名單上：<b>'+esc(r.notIn.join('、'))+'</b>。已加入並標示「待確認」，請檢查姓名、年級有沒有打錯。</div>');
+    if(L.length)showModal('<h3>已新增 '+r.added.length+' 位</h3>'+L.join('')+'<div class="mbtns"><button class="btn" onclick="closeModal()">知道了</button></div>');
+    else toast('已新增 '+r.added.length+' 位')})}).catch(fail);
+}
 
 /* ----- 繳費狀態（每位學生、每堂課分開算） -----
    unpaid 未繳｜paid 已繳｜free 免繳｜short 已繳但金額不足（待補）｜over 多繳（待退）｜drop 已繳但最新報名沒有這堂課（待退） */
@@ -564,7 +650,7 @@ function tOverview(){
   if(A.cv&&courseById(A.cv))return tCourse(A.cv);
   A.cv=null;
   var x=X(),act=x.act,S=A.data.settings,stu={};act.forEach(function(r){if(r.courses.length||isIntent())stu[dupKey(r)]=1});
-  var h=openCardHTML();
+  var h=openCardHTML()+(isIntent()||A.data.courses.length?'<button class="btn" style="width:100%;margin-top:12px" onclick="addDlg()">＋ 新增學生</button>':'');
   if(isIntent())return h+tIntent();
   if(A.data.weakPw)h+='<div class="notice bad" style="margin-top:14px">🔐 管理者密碼少於 6 碼（或還是預設的 1234），很容易被猜到，<button class="linkbtn" onclick="goTab(\'perm\')">前往更改 →</button></div>';
   if(x.dupN)h+='<div class="notice warn" style="margin-top:10px">⚠️ 有 <b>'+x.dupN+'</b> 位學生重複報名，<button class="linkbtn" onclick="A.listType=\'dup\';goTab(\'list\')">前往處理 →</button></div>';
@@ -575,12 +661,16 @@ function tOverview(){
   h+='<div class="stats"><div class="stat"><div class="n">'+Object.keys(stu).length+'</div><div class="l">報名學生（人）</div></div>'+
      '<div class="stat"><div class="n">'+act.reduce(function(s,r){return s+r.courses.length},0)+'</div><div class="l">報名人次（'+(AMODE()==='選堂'?'門課':unitA())+'）</div></div>'+
      (AMODE()==='選堂'?'<div class="stat"><div class="n">'+x.decOnly.length+'</div><div class="l">回覆不報名</div></div>':'')+'</div>';
+  var lf=A.data.courses.map(function(c){return {c:c,n:leftN(c)}}).filter(function(o){return o.n});
+  if(lf.length)h+='<div class="notice info" style="margin-top:10px">📋 免費名單上還有人沒算進人數：<div class="mbtns" style="justify-content:flex-start;margin-top:8px">'+lf.map(function(o){return '<button class="btn sm" onclick="importDlg(\''+esc(o.c.id)+'\')">匯入 '+esc(o.c.grade+o.c.subject)+'（'+o.n+' 人）</button>'}).join('')+'</div></div>';
+  var gn=[];act.forEach(function(r){r.courses.forEach(function(q){if(goneFromList(r,q))gn.push(r.name+'（'+courseName(q)+'）')})});
+  if(gn.length)h+='<div class="notice warn" style="margin-top:10px">👀 已列入，但後來不在免費名單上：<b>'+esc(gn.join('、'))+'</b>。目前仍算人數、金額 $0；不來的話，請到課程頁按「這次不上」。</div>';
   if(!A.data.courses.length)h+='<div class="notice warn" style="margin-top:14px">這個活動還沒有設定'+unitA()+'，<button class="linkbtn" onclick="goTab(\'setup\')">前往設定 →</button></div>';
   h+='<div class="muted" style="margin-top:14px">點卡片可以看名單、登記繳費（轉帳／現金，可多選一起登記）。</div><div class="cgrid" style="margin-top:6px">'+A.data.courses.map(function(c){
     var L=inCourse(c.id),out=L.filter(function(r){return r.type==='班外生'}).length,fr=L.filter(function(r){return isFreeReg(r,c.id)}).length,dc=L.filter(function(r){return isDiscReg(r,c.id)}).length,
         un=L.filter(function(r){return payable(r,c.id)}).length,pd=L.filter(function(r){var q=st(r,c.id);return q&&(q.k==='paid'||q.k==='over')}).length,mc=modeCount(L,c.id);
     return '<button class="ccard" onclick="openCourse(\''+esc(c.id)+'\')"><div class="g">'+esc(c.grade)+(c.open?'':'　<span class="pill r">已關閉</span>')+'</div><div class="nm">'+esc(c.subject)+cSfx()+'</div>'+
-      '<div class="cnt">'+L.length+'<small> 人</small></div><div class="pills"><span class="pill">班內生 '+(L.length-out)+'</span>'+(out?'<span class="pill b">班外生 '+out+'</span>':'')+(fr?'<span class="pill g">免費 '+fr+'</span>':'')+(dc?'<span class="pill g">優惠 '+dc+'</span>':'')+(pd?'<span class="pill g">已繳 '+pd+'</span>':'')+(un?'<span class="pill r">未繳 '+un+'</span>':'')+(mc['線上']?'<span class="pill b">線上 '+mc['線上']+'</span>':'')+(mc['影片']?'<span class="pill a">影片補課 '+mc['影片']+'</span>':'')+'</div>'+
+      '<div class="cnt">'+L.length+'<small> 人</small></div><div class="pills"><span class="pill">班內生 '+(L.length-out)+'</span>'+(out?'<span class="pill b">班外生 '+out+'</span>':'')+(leftN(c)?'<span class="pill a">名單未列入 '+leftN(c)+'</span>':'')+(fr?'<span class="pill g">免費 '+fr+'</span>':'')+(dc?'<span class="pill g">優惠 '+dc+'</span>':'')+(pd?'<span class="pill g">已繳 '+pd+'</span>':'')+(un?'<span class="pill r">未繳 '+un+'</span>':'')+(mc['線上']?'<span class="pill b">線上 '+mc['線上']+'</span>':'')+(mc['影片']?'<span class="pill a">影片補課 '+mc['影片']+'</span>':'')+'</div>'+
       '<div class="muted" style="margin-top:8px;font-size:12px">'+dates(c,'<br>')+'</div></button>';
   }).join('')+'</div>';
   return h+feeSummaryHTML();
@@ -655,8 +745,10 @@ function tCourse(cid){
   var h='<div style="margin-top:14px"><button class="linkbtn" onclick="closeCourse()">← 回總覽</button></div>'+
     '<div class="card" style="margin-top:8px"><h2 style="margin-bottom:2px">'+esc(c.grade)+'｜'+esc(c.subject)+cSfx()+(c.open?'':' <span class="pill r">已關閉</span>')+'</h2><div class="muted">'+dates(c,'　/　')+'</div>'+
     '<div class="pills" style="margin-top:10px"><span class="pill">共 '+all.length+' 人</span>'+(hasModeA()?'<span class="pill">現場 '+(all.length-mc['線上']-mc['影片'])+'</span>':'')+(mc['線上']?'<span class="pill b">線上 '+mc['線上']+'</span>':'')+(mc['影片']?'<span class="pill a">影片補課 '+mc['影片']+'</span>':'')+'<span class="pill">應收 '+money(s.due)+'</span><span class="pill g">已收 '+money(s.got)+(s.got?'（轉帳 '+money(s.tr)+'・現金 '+money(s.cash)+(s.na?'・未註記 '+money(s.na):'')+'）':'')+'</span>'+(s.owe?'<span class="pill r">未收 '+money(s.owe)+'（'+s.oweN+' 人）</span>':'')+(s.back?'<span class="pill a">待退 '+money(s.back)+'</span>':'')+'</div></div>';
+  if(c.freeKey&&!(c.lp>0)){var lfn=leftN(c),lfa=listLeft(c).length;
+    h+='<div class="notice '+(lfn?'info':'ok')+'" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:180px">'+(lfn?'免費名單「'+esc(c.freeKey)+'」還有 <b>'+lfn+'</b> 人沒算進人數':'免費名單「'+esc(c.freeKey)+'」'+(lfa?'沒有需要列入的人（另有 '+lfa+' 人不上或待處理）':'都已經列入'))+'</span>'+(lfa?'<button class="btn sm '+(lfn?'':'ghost')+'" onclick="importDlg(\''+esc(cid)+'\')">匯入免費名單</button>':'')+'</div>'}
   h+='<div class="toolbar"><div class="chips">'+[['all','全部 '+all.length],['unpaid','未繳 '+canN],['paid','已繳']].map(function(o){return '<button class="'+(A.cvFilter===o[0]?'on':'')+'" onclick="A.cvFilter=\''+o[0]+'\';renderAdmin()">'+o[1]+'</button>'}).join('')+'</div><div style="flex:1"></div>'+
-    (L.length?'<button class="btn sm ghost" onclick="selAll()">'+(allSel?'取消全選':'全選')+'</button>':'')+(canN&&A.cvFilter!=='unpaid'?'<button class="btn sm ghost" onclick="selUnpaid()">選未繳（'+canN+'）</button>':'')+'<button class="btn sm ghost" onclick="copyRoster(\''+esc(cid)+'\')">複製名單</button></div>';
+    (L.length?'<button class="btn sm ghost" onclick="selAll()">'+(allSel?'取消全選':'全選')+'</button>':'')+(canN&&A.cvFilter!=='unpaid'?'<button class="btn sm ghost" onclick="selUnpaid()">選未繳（'+canN+'）</button>':'')+'<button class="btn sm ghost" onclick="copyRoster(\''+esc(cid)+'\')">複製名單</button><button class="btn sm" onclick="addDlg(\''+esc(cid)+'\')">＋ 新增學生</button></div>';
   h+='<div class="list">'+(L.map(function(r,i){
     var q=st(r,cid),can=q.k==='unpaid'||q.k==='short',on=!!A.sel[r.id],box,right;
     box='<button class="chk '+(on?'nv':'')+'" onclick="togSel('+r.id+')">'+(on?'✓':'')+'</button>';
@@ -667,8 +759,8 @@ function tCourse(cid){
     else if(q.k==='short')right='<div class="amt" style="color:var(--red)">補 '+money(q.due)+'</div><span class="pill a">已繳 '+money(q.p.a)+'</span>';
     else if(q.k==='paid')right='<div class="amt">'+money(q.p.a)+'</div><span class="pill g">'+payLabel(q.p)+'</span><button class="linkbtn red" onclick="unpay('+r.id+',\''+esc(cid)+'\')">取消</button>';
     else if(q.k==='over')right='<div class="amt" style="color:var(--amber)">退 '+money(q.back)+'</div><span class="pill a">已繳 '+money(q.p.a)+'</span><button class="btn sm ghost" onclick="refund('+r.id+',\''+esc(cid)+'\')">已退費</button>';
-    else right='<span class="pill g">免繳</span>';
-    return '<div class="row '+(on?'selrow':'')+'">'+box+'<div style="width:20px;color:var(--sub);font-size:13px">'+(i+1)+'</div><div class="who"><b>'+esc(r.name)+'</b> '+(r.type==='班外生'?'<span class="pill b">班外生</span>':'')+' '+listTag(r,cid)+(pendingCheck(r)?' <span class="pill r">待確認</span>':'')+
+    else right='<span class="pill g">免繳</span>'+(q.p?'':'<button class="linkbtn red" onclick="dropDlg('+r.id+',\''+esc(cid)+'\')">這次不上</button>');
+    return '<div class="row '+(on?'selrow':'')+'">'+box+'<div style="width:20px;color:var(--sub);font-size:13px">'+(i+1)+'</div><div class="who"><b>'+esc(r.name)+'</b> '+(r.type==='班外生'?'<span class="pill b">班外生</span>':'')+' '+listTag(r,cid)+(pendingCheck(r)?' <span class="pill r">待確認</span>':'')+(isImp(r,cid)?' <span class="pill">名單匯入</span>':'')+(goneFromList(r,cid)?' <span class="pill r">已不在名單上</span>':'')+
       (line?'<div class="m">'+line+'</div>':'')+'</div>'+msel+right+'</div>'}).join('')||'<div class="empty">'+(all.length?'沒有符合的學生':'還沒有人報名')+'</div>')+'</div>';
   var dr=active().filter(function(r){var q=st(r,cid);return q&&q.k==='drop'});
   if(dr.length)h+='<div class="notice warn">以下學生先前已繳這堂課的費用，但最新一次報名沒有勾這堂課：</div><div class="list" style="margin-top:6px">'+dr.map(function(r){var q=st(r,cid);
@@ -727,12 +819,12 @@ function tList(){
   var chips=[['all','全部'],['pending','待確認 '+A.data.regs.filter(pendingCheck).length],['dup','重複報名 '+x.dupN],['out','班外生'],['decline','不報名']];
   return '<div class="toolbar"><input class="inp" id="q" placeholder="🔍 搜尋姓名或邀請人" value="'+esc(A.q)+'" oninput="A.q=this.value;clearTimeout(window._q);window._q=setTimeout(function(){renderAdmin();var i=document.getElementById(\'q\');i.focus();i.setSelectionRange(i.value.length,i.value.length)},300)">'+
    (isIntent()?'':'<select class="inp" style="flex:0 1 200px" onchange="A.course=this.value;renderAdmin()"><option value="all">全部'+unitA()+'</option>'+A.data.courses.map(function(c){return '<option value="'+esc(c.id)+'" '+(A.course===c.id?'selected':'')+'>'+esc(c.grade+c.subject)+'</option>'}).join('')+'</select>')+'</div>'+
-   '<div class="toolbar"><div class="chips">'+chips.map(function(o){return '<button class="'+(A.listType===o[0]?'on':'')+'" onclick="A.listType=\''+o[0]+'\';renderAdmin()">'+o[1]+'</button>'}).join('')+'</div></div>'+
+   '<div class="toolbar"><div class="chips">'+chips.map(function(o){return '<button class="'+(A.listType===o[0]?'on':'')+'" onclick="A.listType=\''+o[0]+'\';renderAdmin()">'+o[1]+'</button>'}).join('')+'</div>'+(isIntent()||A.data.courses.length?'<button class="btn sm" onclick="addDlg()">＋ 新增學生</button>':'')+'</div>'+
    '<div class="list">'+(L.map(function(r){
      var dup=ds[r.id],latest=LT[r.id],paidAny=Object.keys(r.pay||{}).length>0;
-     var tags=(r.type==='班外生'?'<span class="pill b">班外生</span> ':'')+(dup?(latest?'<span class="pill a">重複・最新（計入）</span> ':'<span class="pill r">重複・舊的（不計入）</span> '):'')+
+     var tags=(r.byList?'<span class="pill">名單匯入</span> ':'')+(r.type==='班外生'?'<span class="pill b">班外生</span> ':'')+(dup?(latest?'<span class="pill a">重複・最新（計入）</span> ':'<span class="pill r">重複・舊的（不計入）</span> '):'')+
        (r.decline?'<span class="pill">不報名</span> '+(x.decAfter[r.id]?'<span class="pill a">⚠️ 已有報名（仍計入）</span> ':''):'')+(pendingCheck(r)?'<span class="pill r">⚠️ 待確認</span> ':'')+(paidAny&&latest?'<span class="pill g">有繳費紀錄</span>':'');
-     var info=esc(r.time)+(r.code?'｜查詢碼 '+esc(r.code):'')+(r.school?'｜'+esc(r.school):'')+(isIntent()?'｜'+esc(r.status||'待聯繫'):'')+'｜'+(r.courses.map(function(cid){var c=courseById(cid);return esc(c?c.subject:'（已刪課程）')+(isFreeReg(r,cid)?'(免費)':isDiscReg(r,cid)?'(優惠)':'')+(modeOf(r,cid)!=='現場'?'【'+MODE_LB[modeOf(r,cid)]+'】':'')}).join('、')||'—')+
+     var info=esc(r.time)+(/^A/.test(r.group)?'｜後台新增':'')+(r.code?'｜查詢碼 '+esc(r.code):'')+(r.school?'｜'+esc(r.school):'')+(isIntent()?'｜'+esc(r.status||'待聯繫'):'')+'｜'+(r.courses.map(function(cid){var c=courseById(cid);return esc(c?c.subject:'（已刪課程）')+(isFreeReg(r,cid)?'(免費)':isDiscReg(r,cid)?'(優惠)':'')+(modeOf(r,cid)!=='現場'?'【'+MODE_LB[modeOf(r,cid)]+'】':'')}).join('、')||'—')+
        (r.type==='班外生'||(isIntent()&&r.contact)?'｜'+esc(r.title)+' '+esc(r.contact)+(r.inviter?'｜邀請人 '+esc(r.inviter):'')+(r.source?'｜'+esc(r.source):''):'')+(r.note?'｜💬 '+esc(r.note):'');
      var acts='<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">'+(pendingCheck(r)?'<button class="btn sm green" onclick="verifyReg('+r.id+')">是班內生</button><button class="btn sm ghost" onclick="toOutside('+r.id+')">改成班外生</button>':'')+'<button class="linkbtn red" onclick="delReg('+r.id+')">刪除</button></div>';
      return '<div class="row '+(dup?'dup':'')+'"><div class="who"><b>'+esc(r.name)+'</b> <span class="muted">'+esc(r.grade)+'</span> '+tags+'<div class="m">'+info+'</div></div>'+
@@ -814,6 +906,7 @@ function printHTML(logo){
 function tSetup(){
   if(!A.editCourses)A.editCourses=JSON.parse(JSON.stringify(A.data.courses)).map(function(c){c.disc=c.lp>0;return c});
   if(!A.editLists)A.editLists=JSON.parse(JSON.stringify(A.data.freeLists||{}));
+  if(!A.editLinks)A.editLinks=JSON.parse(JSON.stringify(A.data.listLinks||{}));
   var S=A.data.settings,ri=A.data.rosterInfo||{},a=curAct(),m=AMODE(),u=unitA(),one=m!=='選堂',per=m==='整期'?'整期':m==='單場'?'每場':'每堂';
   var h='<div class="card"><h2>這個活動</h2><div class="rcpt" style="margin-top:0;border-top:0">'+
     '<div><span>報名頁標題</span><span>'+esc(S.title)+'</span></div><div><span>期別名稱（試算表分頁）</span><span>'+esc(S.term)+'</span></div>'+
@@ -835,7 +928,7 @@ function tSetup(){
        '<div style="text-align:right;margin-top:6px"><button class="linkbtn" onclick="moveCourse('+i+',-1)">↑ 上移</button>　<button class="linkbtn" onclick="moveCourse('+i+',1)">↓ 下移</button>　<button class="linkbtn red" onclick="A.editCourses.splice('+i+',1);renderAdmin()">刪除</button></div></div>';
     }).join('')+
     '<button class="addchild" onclick="addCourse()">＋ 新增'+(m==='選堂'?'課程':u)+'</button>'+
-    '<div class="mbtns"><button class="btn ghost" onclick="A.editCourses=null;A.editLists=null;renderAdmin()">放棄修改</button><button class="btn" onclick="saveCourses()">儲存'+(m==='選堂'?'課程':u)+'與名單</button></div>'+
+    '<div class="mbtns"><button class="btn ghost" onclick="A.editCourses=null;A.editLists=null;A.editLinks=null;renderAdmin()">放棄修改</button><button class="btn" onclick="saveCourses()">儲存'+(m==='選堂'?'課程':u)+'與名單</button></div>'+
     '<div class="lock">'+(m==='選堂'?'金額都填<b>每一堂</b>的價格；第 2 堂有填的課程，報名時自動乘以 2。':m==='整期'?'金額填<b>整期</b>的價格。':'金額填<b>每一場</b>的價格，0 元＝免費。')+'<br>修改價格、名單或優惠價後，尚未繳費的報名金額會自動重新計算；已繳費的不會變動。免費／優惠名單是所有活動共用的。</div></div>';
   }
   h+=rosterCardHTML(ri);
@@ -900,18 +993,22 @@ function listBoxHTML(c,i){
     return h+'</div>';
   }
   if(!k)return h+'</div>';
-  var names=L[k]||[],tabs=A.data.rosterTabs||[];
+  var names=L[k]||[],tabs=A.data.rosterTabs||[],lk=(A.editLinks||{})[k];
   var share=A.editCourses.filter(function(o,j){return j!==i&&o.freeKey===k}).map(function(o){return o.grade+o.subject});
   h+='<div class="g2 mini" style="margin-top:8px"><div><label>名單上的學生</label><select class="inp" onchange="A.editCourses['+i+'].disc=this.value===\'disc\';renderAdmin()"><option value="free" '+(c.disc?'':'selected')+'>免費</option><option value="disc" '+(c.disc?'selected':'')+'>優惠價</option></select></div>'+
     (c.disc?'<div><label>優惠價（'+(AMODE()==='整期'?'整期':AMODE()==='單場'?'每場':'每堂')+'）</label><input class="inp" type="number" value="'+(c.lp||'')+'" placeholder="例如 1000" onchange="A.editCourses['+i+'].lp=+this.value"></div>':'<div></div>')+'</div>'+
-    '<div class="mini" style="margin-top:8px"><label>從小胡系統帶入整個班級的學生</label><div style="display:flex;gap:8px"><select class="inp" id="imp_'+i+'"><option value="">選擇小胡系統的班級…</option>'+
-      tabs.map(function(t,j){return '<option value="'+j+'">'+esc(t.name)+'（'+t.names.length+' 人）</option>'}).join('')+'</select><button class="btn sm" style="white-space:nowrap" onclick="importTab('+i+')">帶入</button></div></div>'+
+    '<div class="mini" style="margin-top:8px"><label>名單跟著小胡系統的班級自動更新</label><select class="inp" onchange="linkTab('+i+',this.value)"><option value="">不跟（手動名單）</option>'+
+      (lk&&!tabs.some(function(t){return t.name===lk.tab})?'<option value="'+esc(lk.tab)+'" selected>'+esc(lk.tab)+'（找不到這個分頁）</option>':'')+
+      tabs.map(function(t){return '<option value="'+esc(t.name)+'" '+(lk&&lk.tab===t.name?'selected':'')+'>'+esc(t.name)+'（'+t.names.length+' 人）</option>'}).join('')+'</select>'+
+      (lk&&!tabs.some(function(t){return t.name===lk.tab})?'<div class="notice bad">⚠️ 小胡系統裡找不到「'+esc(lk.tab)+'」，名單先維持原樣，請重新選擇班級。</div>':'')+'</div>'+
+    (lk?'':'<div class="mini" style="margin-top:8px"><label>或只帶入一次</label><div style="display:flex;gap:8px"><select class="inp" id="imp_'+i+'"><option value="">選擇小胡系統的班級…</option>'+
+      tabs.map(function(t,j){return '<option value="'+j+'">'+esc(t.name)+'（'+t.names.length+' 人）</option>'}).join('')+'</select><button class="btn sm" style="white-space:nowrap" onclick="importTab('+i+')">帶入</button></div></div>')+
     '<div class="mini" style="margin-top:8px"><label>名單上的學生（'+names.length+' 人）— 點 ✕ 可以移除</label><div class="nchips">'+
       (names.map(function(n,j){return '<span class="nchip">'+esc(n)+'<button onclick="rmName('+i+','+j+')" title="移除">✕</button></span>'}).join('')||'<span class="muted">名單還是空的。可以從上面帶入小胡系統的班級，或在下面手動加入。</span>')+'</div>'+
       '<div style="display:flex;gap:8px;margin-top:8px"><input class="inp" id="an_'+i+'" placeholder="手動加入姓名（多位請用逗號分開）" onkeydown="if(event.key===\'Enter\')addName('+i+')"><button class="btn sm ghost" style="white-space:nowrap" onclick="addName('+i+')">加入</button>'+
       (names.length?'<button class="btn sm ghost" style="white-space:nowrap" onclick="clearNames('+i+')">清空</button>':'')+'</div></div>'+
     (share.length?'<div class="lock">🔗 這份名單也用在：'+esc(share.join('、'))+'，在任一處修改都會一起變動。</div>':'')+
-    '<div class="lock">帶入只是把當下的學生複製進來，之後小胡系統有新同學要再帶入一次（已在名單上的不會重複）。只限選「班內生」報名的學生；姓名比對會忽略空白、臺／台。記得按最下面的「儲存課程與名單」。</div></div>';
+    '<div class="lock">'+(lk?'小胡系統加人或退班，這份名單每 4 小時會跟著變；你在這裡手動加入或移除的人會保留。':'只帶入一次的話，之後小胡系統有新同學要再帶入。')+'要算進人數，請到「總覽」按「匯入」。只限選「班內生」報名的學生；姓名比對會忽略空白、臺／台。記得按最下面的「儲存課程與名單」。</div></div>';
   return h;
 }
 function pickList(i,v){var c=A.editCourses[i];if(v==='__new'){c._new=true}else{c._new=false;c.freeKey=v;if(!v){c.disc=false;c.lp=0}}renderAdmin();if(v==='__new')setTimeout(function(){var e=document.getElementById('nl_'+i);if(e)e.focus()},30)}
@@ -923,6 +1020,12 @@ function mergeNames(i,arr){var a=listOf(i),have={},n=0;a.forEach(function(q){hav
 function importTab(i){var s=document.getElementById('imp_'+i),t=(A.data.rosterTabs||[])[s&&s.value!==''?+s.value:-1];
   if(!t){toast('請先選擇小胡系統的班級');return}
   var n=mergeNames(i,t.names);toast(n?('已從「'+t.name+'」帶入 '+n+' 位'):'這個班級的學生都已經在名單上了');renderAdmin()}
+function linkTab(i,tab){var k=A.editCourses[i].freeKey;
+  if(!tab){delete A.editLinks[k];renderAdmin();return}
+  var t=(A.data.rosterTabs||[]).filter(function(q){return q.name===tab})[0];if(!t)return;
+  var n=mergeNames(i,t.names);A.editLinks[k]={tab:tab,last:t.names.slice()};
+  var S={};t.names.forEach(function(q){S[norm(q)]=1});var ex=listOf(i).filter(function(q){return !S[norm(q)]});
+  toast('跟著「'+tab+'」'+(n?'，加入 '+n+' 位':'')+(ex.length?'；'+ex.length+' 位不在小胡班級的先保留':''));renderAdmin()}
 function addName(i){var e=document.getElementById('an_'+i),v=e?e.value:'';var n=mergeNames(i,v.split(/[,，、;；\n\t]+/));
   if(!n){toast(v.trim()?'已經在名單上了':'請輸入姓名');return}renderAdmin();setTimeout(function(){var q=document.getElementById('an_'+i);if(q)q.focus()},30)}
 function rmName(i,j){listOf(i).splice(j,1);renderAdmin()}
@@ -965,7 +1068,7 @@ function saveCourses(){
   if(big){toast(big.grade+big.subject+'：優惠價要低於班內生價');return}
   if(A.editCourses.some(function(c){return c._new})){toast('還有名單沒有按「建立」');return}
   var list=A.editCourses.map(function(c){return {id:c.id,grade:c.grade,subject:c.subject,d1:c.d1,d2:c.d2,pin:c.pin,pout:c.pout,freeKey:c.freeKey||'',lp:(c.freeKey&&c.disc)?c.lp:0,open:c.open}});
-  busy(true);api('admSaveCourses',TK(),list,A.editLists).then(function(r){A.editCourses=null;A.editLists=null;toast('課程與名單已儲存'+(r.changed?('，'+r.changed+' 筆金額已重算'):''));return loadAdmin()}).catch(fail)}
+  busy(true);api('admSaveCourses',TK(),list,A.editLists,A.editLinks||{}).then(function(r){A.editCourses=null;A.editLists=null;A.editLinks=null;toast('課程與名單已儲存'+(r.changed?('，'+r.changed+' 筆金額已重算'):''));return loadAdmin()}).catch(fail)}
 function reloadRoster(){busy(true);api('admRefreshRoster',TK()).then(function(){toast('班內生名單已更新');return loadAdmin()}).catch(function(e){fail(e);loadAdmin()})}
 function saveTabMap(){var m={};document.querySelectorAll('.tmsel').forEach(function(s){var v=s.value;if(v==='__auto')return;m[s.getAttribute('data-tab')]=v==='__none'?'':v});
   busy(true);api('admSaveTabMap',TK(),m).then(function(){toast('已儲存並重新讀取');return loadAdmin()}).catch(function(e){fail(e);loadAdmin()})}
