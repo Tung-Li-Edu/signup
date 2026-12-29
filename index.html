@@ -162,6 +162,25 @@ select.msel.vd{border-color:var(--amber);color:var(--amber);background:var(--amb
 .ugrp .uh{display:flex;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap}
 .sumbar .in{flex-wrap:wrap}
 table.tm td{vertical-align:middle}
+.intro .dm{display:block;width:100%;padding:0;border:0;background:#EEF1F7;border-radius:10px;overflow:hidden;margin-top:10px;position:relative}
+.intro .dm img{display:block;width:100%;height:100%}
+.intro .dm .spin{position:absolute;left:50%;top:50%;margin:-14px 0 0 -14px}
+.intro .dm .dmx{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);color:var(--sub);font-size:13px}
+.intro .gr{margin-top:12px}
+.intro .gr>div{padding:8px 0;border-bottom:1px solid var(--line)}
+.intro .gr>div:last-child{border-bottom:0;padding-bottom:0}
+.zoom{position:fixed;inset:0;background:rgba(12,16,28,.94);z-index:120;overflow:auto;-webkit-overflow-scrolling:touch}
+.zoom img{display:block;width:100%;max-width:900px;margin:0 auto}
+.zoom.big img{width:220%;max-width:none}
+.zoom button{position:fixed;top:12px;right:12px;width:42px;height:42px;border:0;border-radius:50%;background:#fff;color:var(--navy);font-size:18px;font-weight:700}
+.dmed{display:flex;gap:10px;flex-wrap:wrap}
+.dmed .th{width:84px}
+.dmed .pic{width:84px;height:112px;border-radius:8px;background:#DCE4F3 center/cover no-repeat;border:1px solid #CBD2E0;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--sub)}
+.dmed .ops{display:flex;justify-content:space-between;margin-top:3px}
+.dmed .ops button{border:0;background:none;color:var(--blue);padding:2px 6px}
+.dmed .ops button.x{color:var(--red)}
+.dmed .ops button:disabled{opacity:.25}
+.field .dmed label.up{width:84px;height:112px;border:1.5px dashed #AEB7CB;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--navy);cursor:pointer;margin:0;background:#fff}
 </style>
 </head>
 <body>
@@ -287,6 +306,51 @@ function closedHTML(){
   return heroHTML()+'<div class="wrap"><div class="card done"><div class="big">'+ic+'</div><h2 style="justify-content:center">'+hd+'</h2><p class="muted">'+tx+'</p>'+
     (st!=='notyet'?'<button class="btn ghost" style="margin-top:8px" onclick="openLookup()">查詢我的'+(INTENT?'登記':'報名')+'</button>':'')+'</div></div>';
 }
+/* ----- 活動內容（DM＋課程時間），顯示在報名資料上面 ----- */
+var INTRO=null,GO_OB=null,DM_CACHE={};
+function dmUrl(aid,id){ // 圖片轉成瀏覽器內的網址，同一張只下載一次
+  if(!DM_CACHE[id])DM_CACHE[id]=api('pubDm',aid,id).then(function(d){
+    var b=atob(d.split(',')[1]),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+    return URL.createObjectURL(new Blob([u],{type:'image/jpeg'}));
+  }).catch(function(e){delete DM_CACHE[id];throw e});
+  return DM_CACHE[id];
+}
+function timeListHTML(){
+  if(BOOT.showList===false||INTENT)return '';
+  var cs=(BOOT.courses||[]).filter(function(c){return String(c.d1||'').trim()});
+  if(!cs.length)return '';
+  return '<div class="card"><h2>'+(AM==='單場'?'場次時間':AM==='整期'?'上課時間':'課程時間')+'</h2>'+availGrades().map(function(g){
+    var L=cs.filter(function(c){return c.grade===g});if(!L.length)return '';
+    return '<div class="gr"><span class="pill b" style="font-size:13px">'+esc(g)+'</span>'+L.map(function(c){
+      return '<div><b>'+esc(c.subject)+'</b>'+(c.open?'':'<span class="muted">（已截止）</span>')+'<div class="muted">'+whenText(c)+'</div></div>'}).join('')+'</div>'}).join('')+'</div>';
+}
+function buildIntro(){
+  var dm=BOOT.dm||[],t=timeListHTML();
+  if(!dm.length&&!t)return false;
+  var e=document.createElement('div');e.className='intro';
+  e.innerHTML=(dm.length?'<div class="card"><h2>活動內容</h2>'+dm.map(function(d,i){return '<button class="dm" aria-label="放大 DM 第 '+(i+1)+' 張" style="aspect-ratio:'+(+d.w||3)+'/'+(+d.h||4)+'" data-i="'+i+'"><div class="spin"></div></button>'}).join('')+'<div class="muted" style="text-align:center;margin-top:6px">點圖片可放大</div></div>':'')+t;
+  dm.forEach(function(d,i){loadDm(e.querySelector('[data-i="'+i+'"]'),d,i)});
+  return e;
+}
+function loadDm(b,d,i){
+  b.innerHTML='<div class="spin"></div>';b.onclick=null;
+  dmUrl(BOOT.aid,d.id).then(function(u){b.innerHTML='<img alt="活動 DM 第 '+(i+1)+' 張" src="'+u+'">';b.onclick=function(){zoomDm(u)}})
+    .catch(function(){b.innerHTML='<div class="dmx">圖片沒有載入成功，點這裡再試一次</div>';b.onclick=function(){loadDm(b,d,i)}});
+}
+function zoomDm(u){var z=document.createElement('div');z.className='zoom';z.innerHTML='<img alt="活動 DM" src="'+u+'"><button aria-label="關閉">✕</button>';
+  z.querySelector('img').onclick=function(){z.classList.toggle('big')};z.querySelector('button').onclick=function(){z.remove()};document.body.appendChild(z)}
+function mountIntro(){
+  if(GO_OB){GO_OB.disconnect();GO_OB=null}
+  var box=document.getElementById('introBox');if(!box)return;
+  if(INTRO===null)INTRO=buildIntro();
+  if(!INTRO)return;
+  box.appendChild(INTRO);
+  var go=document.getElementById('goBar'),f=document.getElementById('formTop');
+  if(!go||!f||!window.IntersectionObserver)return;
+  GO_OB=new IntersectionObserver(function(es){var x=es[es.length-1];go.style.display=(x.isIntersecting||x.boundingClientRect.top<0)?'none':''},{rootMargin:'0px 0px -70px 0px'});
+  GO_OB.observe(f);
+}
+function goForm(){document.getElementById('formTop').scrollIntoView({behavior:'smooth',block:'start'})}
 function renderParent(){
   var a=document.getElementById('app');
   if(BOOT.error){a.innerHTML='<div class="wrap"><div class="card done"><div class="big">'+(BOOT.notFound?'🔍':'🛠️')+'</div><h2 style="justify-content:center">'+(BOOT.notFound?'找不到這個報名活動':'系統維護中')+'</h2><p class="muted">'+(BOOT.notFound?'網址可能打錯了，請向班部確認正確的報名連結。':'請稍後再試，或透過東立官方 LINE 與我們聯繫。')+'</p></div></div>';return}
@@ -297,7 +361,8 @@ function renderParent(){
   var t=P.type,E=P.errors,h=heroHTML()+'<div class="wrap">';
   if(P.code)h+='<div class="notice ok" style="margin-top:14px">✏️ 正在修改報名（查詢碼 '+esc(P.code)+'）。改好後按最下面「確認送出」，會以這次為準。<button class="linkbtn" style="margin-left:6px" onclick="resetP();renderParent()">放棄修改</button></div>';
   if(INTENT)h+='<div class="notice info" style="margin-top:14px">留下聯絡方式即可，不用先選課、不用繳費，我們會主動與您聯繫說明。</div>';
-  h+='<div class="card"><h2><span class="step">1</span>學生身分</h2><div class="seg">'+
+  if(!P.code)h+='<div id="introBox"></div>';
+  h+='<div class="card" id="formTop" style="scroll-margin-top:12px"><h2><span class="step">1</span>學生身分</h2><div class="seg">'+
      '<button class="'+(t==='班內生'?'on':'')+'" onclick="setType(\'班內生\')"><b>班內生</b><span>目前在東立上課</span></button>'+
      '<button class="'+(t==='班外生'?'on':'')+'" onclick="setType(\'班外生\')"><b>班外生</b><span>歡迎親友一起報名</span></button></div>'+
      (E.type?'<div class="err">'+E.type+'</div>':'')+'</div>';
@@ -330,7 +395,8 @@ function renderParent(){
   h+='<div class="decline"><button class="linkbtn" onclick="openLookup()">已經'+(INTENT?'登記':'報名')+'過？查詢／修改 →</button></div>';
   h+='</div>';
   if(t)h+='<div class="sumbar"><div class="in"><div class="tot">'+(INTENT?'<b style="font-size:16px">'+P.children.length+' 位孩子</b>':'<div class="muted" id="sumN"></div>應繳總額 <b id="sumT"></b>')+'</div><button class="btn" id="subBtn" onclick="submitP()">確認送出</button></div></div>';
-  a.innerHTML=h;updateSum();
+  else if(!P.code)h+='<div class="sumbar" id="goBar" style="display:none"><div class="in"><button class="btn" style="flex:1" onclick="goForm()">我要'+(INTENT?'登記':'報名')+' ↓</button></div></div>';
+  a.innerHTML=h;mountIntro();updateSum();
 }
 function addChild(){if(P.children.length>=6){toast('一次最多幫 6 位孩子報名');return}P.children.push(newChild());renderParent()}
 function validate(){
@@ -956,8 +1022,8 @@ function moveAct(i,d){var L=A.data.acts,j=i+d;if(j<0||j>=L.length)return;var t=L
 function dtLocal(s){var m=String(s||'').match(/^(\d{4})\/(\d{2})\/(\d{2}) (\d{2}):(\d{2})$/);return m?m[1]+'-'+m[2]+'-'+m[3]+'T'+m[4]+':'+m[5]:''}
 function editActDlg(id){
   var x=id?(A.data.acts||[]).filter(function(q){return q.id===id})[0]:null,isNew=!x;
-  x=x||{id:'',mode:'單場',title:'',term:'',year:'',sem:'',grades:[],start:'',end:'',school:true,note:''};
-  A.editAct={isNew:isNew,id:x.id,mode:x.mode,grades:(x.grades||[]).slice()};
+  x=x||{id:'',mode:'單場',title:'',term:'',year:'',sem:'',grades:[],start:'',end:'',school:true,note:'',dm:[],showList:true};
+  A.editAct={isNew:isNew,id:x.id,mode:x.mode,grades:(x.grades||[]).slice(),dm:(x.dm||[]).map(function(d){return {id:d.id,w:d.w,h:d.h}})};
   showModal('<h3>'+(isNew?'新增活動':'活動設定')+'</h3>'+
     '<div class="field"><label>報名頁標題 <span class="req">*</span></label><input class="inp" id="ea_title" maxlength="40" value="'+esc(x.title)+'" placeholder="例如：九年級暑假模擬考"><div class="lock" style="margin-top:2px">家長頁大標題會自動加上「報名」（意願登記加「意願登記」）。</div></div>'+
     '<div class="g2"><div class="field"><label>期別名稱 <span class="req">*</span></label><input class="inp" id="ea_term" maxlength="40" value="'+esc(x.term)+'" placeholder="例如：115 暑假"><div class="lock" style="margin-top:2px">也是試算表分頁名稱</div></div>'+
@@ -969,17 +1035,68 @@ function editActDlg(id){
     '<div class="lock">時間到自動開放、過了截止時間自動關閉；總覽的開關關掉時一律不開放。</div>'+
     '<div class="field" id="ea_grw" style="'+(x.mode==='意願'?'':'display:none')+'"><label>開放年級 <span class="req">*</span></label><div class="grades" id="ea_gr">'+eaGradesHTML()+'</div><div class="lock" style="margin-top:2px">其他模式依'+'課程的年級開放，不用選。</div></div>'+
     '<div class="field"><label class="radios" style="flex-direction:row;font-weight:400"><input type="checkbox" id="ea_school" '+(x.school?'checked':'')+'> 班外生要填「就讀學校」</label></div>'+
+    '<div style="border:1.5px solid #C5CFE3;background:#F7F9FD;border-radius:12px;padding:12px;margin-top:14px"><b>活動內容</b><div class="lock" style="margin-top:0">顯示在家長報名頁最上面，家長看完再往下填資料。</div>'+
+      '<div class="field"><label>DM 圖片（選填，最多 '+DM_MAX+' 張）</label><div class="dmed" id="ea_dm">'+eaDmHTML()+'</div></div>'+
+      '<div class="field"><label class="radios" style="flex-direction:row;font-weight:400;margin:0"><input type="checkbox" id="ea_list" '+(x.showList!==false?'checked':'')+'> 在報名頁列出課程時間</label><div class="lock" style="margin-top:2px">自動抓「課程設定」的年級、科目和時間，不會列出費用。</div></div></div>'+
     '<div class="g2"><div class="field"><label>學年度（點名表用）</label><input class="inp" id="ea_year" maxlength="10" value="'+esc(x.year)+'"></div><div class="field"><label>學期</label><input class="inp" id="ea_sem" maxlength="10" value="'+esc(x.sem)+'"></div></div>'+
     '<div class="field"><label>報名頁下方說明（選填）</label><textarea class="inp" id="ea_note" rows="3" maxlength="300">'+esc(x.note)+'</textarea></div>'+
     '<div class="mbtns"><button class="btn ghost" onclick="closeModal()">取消</button><button class="btn" onclick="saveAct()">'+(isNew?'建立活動':'儲存')+'</button></div>');
+  var E=A.editAct;
+  E.dm.forEach(function(d){dmUrl(E.id,d.id).then(function(u){d.url=u}).catch(function(){d.err=1}).then(function(){if(A.editAct===E)eaDmDraw()})});
 }
 function eaGradesHTML(){var E=A.editAct;return GRADES.map(function(g){return '<button class="'+(E.grades.indexOf(g)>=0?'on':'')+'" onclick="eaGrade(\''+g+'\')">'+g+'</button>'}).join('')}
 function eaGrade(g){var a=A.editAct.grades,i=a.indexOf(g);i>=0?a.splice(i,1):a.push(g);document.getElementById('ea_gr').innerHTML=eaGradesHTML()}
+/* ----- 活動設定裡的 DM 圖片 ----- */
+var DM_MAX=6;
+function eaDmHTML(){var E=A.editAct,n=E.dm.length;
+  return E.dm.map(function(d,i){return '<div class="th"><div class="pic"'+(d.url?' style="background-image:url('+d.url+')"':'')+'>'+(d.url?'':d.err?'讀取失敗':'讀取中…')+'</div><div class="ops">'+
+    '<button aria-label="往前移" '+(i?'':'disabled')+' onclick="eaDmMove('+i+',-1)">←</button><button class="x" aria-label="移除" onclick="eaDmDel('+i+')">✕</button><button aria-label="往後移" '+(i<n-1?'':'disabled')+' onclick="eaDmMove('+i+',1)">→</button></div></div>'}).join('')+
+    (n<DM_MAX?'<label class="up">＋ 上傳<input type="file" accept="image/*" multiple style="display:none" onchange="eaDmPick(this)"></label>':'')}
+function eaDmDraw(){var e=document.getElementById('ea_dm');if(e&&A.editAct)e.innerHTML=eaDmHTML()}
+function eaDmDel(i){A.editAct.dm.splice(i,1);eaDmDraw()}
+function eaDmMove(i,d){var L=A.editAct.dm,t=L[i];L[i]=L[i+d];L[i+d]=t;eaDmDraw()}
+function eaDmPick(inp){
+  var E=A.editAct,fs=Array.prototype.slice.call(inp.files||[]),room=DM_MAX-E.dm.length;
+  if(fs.length>room){toast('最多 '+DM_MAX+' 張，只加入前 '+room+' 張');fs=fs.slice(0,room)}
+  busy(true);
+  fs.reduce(function(p,f){return p.then(function(){return shrinkImg(f).then(function(r){E.dm.push(r)})})},Promise.resolve())
+    .then(function(){busy(false);eaDmDraw()}).catch(function(e){eaDmDraw();fail(e)});
+}
+function shrinkImg(f){ // 縮到適合手機閱讀的大小，家長打開才快
+  return new Promise(function(ok,no){
+    var u=URL.createObjectURL(f),im=new Image();
+    im.onerror=function(){URL.revokeObjectURL(u);no(new Error('「'+f.name+'」不是可以讀取的圖片，請改用 JPG 或 PNG（PDF 請先轉成圖片）'))};
+    im.onload=function(){
+      var W=im.naturalWidth,H=im.naturalHeight,k=Math.min(1,1500/W,3200/H),q=.86,d,w,h;
+      for(var n=0;n<9;n++){
+        w=Math.max(1,Math.round(W*k));h=Math.max(1,Math.round(H*k));
+        var c=document.createElement('canvas');c.width=w;c.height=h;
+        var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);
+        d=c.toDataURL('image/jpeg',q);
+        if(d.length<=900000)break;
+        if(q>.7)q-=.08;else k*=.85;
+      }
+      URL.revokeObjectURL(u);
+      if(d.length>1400000){no(new Error('「'+f.name+'」太大，請換一張小一點的'));return}
+      ok({w:w,h:h,data:d,url:d});
+    };
+    im.src=u;
+  });
+}
+function eaDmUpload(aid){ // 還沒上傳的圖片依序上傳；已上傳的不會重傳
+  return A.editAct.dm.reduce(function(p,d){return p.then(function(){
+    if(d.id)return;
+    return api('admDmAdd',TK(),aid,d.data).then(function(r){d.id=r.id;d.data=null});
+  })},Promise.resolve());
+}
 function saveAct(){
   var E=A.editAct,v=function(id){var e=document.getElementById(id);return e?e.value:''};
   var s={id:E.isNew?v('ea_id').trim():E.id,mode:v('ea_mode'),title:v('ea_title'),term:v('ea_term'),start:v('ea_start'),end:v('ea_end'),grades:E.grades,
-    school:document.getElementById('ea_school').checked,year:v('ea_year'),sem:v('ea_sem'),note:v('ea_note')};
-  busy(true);api('admSaveAct',TK(),s,E.isNew).then(function(r){closeModal();A.editAct=null;toast(E.isNew?'已建立活動（先關閉報名，設定好再開放）':'已儲存');
+    school:document.getElementById('ea_school').checked,year:v('ea_year'),sem:v('ea_sem'),note:v('ea_note'),showList:document.getElementById('ea_list').checked};
+  if(!/^[A-Za-z0-9_-]{2,20}$/.test(s.id)){toast('網址代碼請用 2～20 個英文字母或數字');return}
+  busy(true);eaDmUpload(s.id).then(function(){
+    s.dm=E.dm.map(function(d){return {id:d.id,w:d.w,h:d.h}});
+    return api('admSaveAct',TK(),s,E.isNew)}).then(function(r){closeModal();A.editAct=null;toast(E.isNew?'已建立活動（先關閉報名，設定好再開放）':'已儲存');
     if(E.isNew){A.act=r.id;store(ACT_STORE,r.id);A.tab='setup'}A.cv=null;return loadAdmin()}).catch(fail)}
 /* 每堂課下方的「免費／優惠名單」區塊：可直接帶入小胡系統某個班級的學生，再刪掉不適用的人 */
 function listBoxHTML(c,i){
@@ -1074,7 +1191,7 @@ function saveTabMap(){var m={};document.querySelectorAll('.tmsel').forEach(funct
   busy(true);api('admSaveTabMap',TK(),m).then(function(){toast('已儲存並重新讀取');return loadAdmin()}).catch(function(e){fail(e);loadAdmin()})}
 function setRosterSheet(){var u=document.getElementById('rs_url').value.trim();if(!u){toast('請貼上網址');return}busy(true);
   api('admSetRosterSheet',TK(),u).then(function(r){var n=0;Object.keys(r.counts||{}).forEach(function(g){n+=r.counts[g]});toast('已更換為「'+(r.file||'')+'」，讀到 '+n+' 位學生');return loadAdmin()}).catch(fail)}
-function newTermDlg(){var ex=AMODE()==='選堂',w=ex?'段考':'一期';showModal('<h3>開新'+(ex?'一次段考':'一期')+'</h3><p class="muted">目前 '+A.data.regs.length+' 筆資料會<b>原封不動留在</b>試算表的「'+esc(A.data.settings.sheet||'')+'」分頁；系統另開一個以新名稱命名的分頁，報名頁從空白開始，並先「關閉報名」。</p><div class="field"><label>新的'+(ex?'段考名稱':'期別名稱')+'</label><input class="inp" id="nt" placeholder="'+(ex?'例如：115-2 第一次段考':'例如：116 暑假')+'"></div><div class="mbtns"><button class="btn ghost" onclick="closeModal()">取消</button><button class="btn red" onclick="doNewTerm()">確定開新'+w+'</button></div>')}
+function newTermDlg(){var ex=AMODE()==='選堂',w=ex?'段考':'一期';showModal('<h3>開新'+(ex?'一次段考':'一期')+'</h3><p class="muted">目前 '+A.data.regs.length+' 筆資料會<b>原封不動留在</b>試算表的「'+esc(A.data.settings.sheet||'')+'」分頁；系統另開一個以新名稱命名的分頁，報名頁從空白開始，並先「關閉報名」；上一次的 DM 會撤下，請到「活動設定」放新的。</p><div class="field"><label>新的'+(ex?'段考名稱':'期別名稱')+'</label><input class="inp" id="nt" placeholder="'+(ex?'例如：115-2 第一次段考':'例如：116 暑假')+'"></div><div class="mbtns"><button class="btn ghost" onclick="closeModal()">取消</button><button class="btn red" onclick="doNewTerm()">確定開新'+w+'</button></div>')}
 function doNewTerm(){var t=document.getElementById('nt').value.trim();if(!t){toast('請輸入新的名稱');return}closeModal();busy(true);api('admNewTerm',TK(),t).then(function(r){toast('已開新分頁「'+r.sheet+'」，舊資料留在「'+r.old+'」');return loadAdmin()}).catch(fail)}
 
 /* ----- 權限 ----- */
